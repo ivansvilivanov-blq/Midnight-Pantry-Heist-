@@ -1,0 +1,2883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Midnight Pantry Heist (50 Levels)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+
+    .game-shell {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #09090b;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      padding: 0.5rem 0.75rem;
+      background: rgba(15, 15, 18, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 20;
+      max-height: 36dvh;
+      overflow-y: auto;
+      touch-action: manipulation;
+    }
+
+    .game-shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #09090b;
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.6rem 0.9rem;
+      background: rgba(15, 15, 18, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 20;
+    }
+
+    .stat-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 999px;
+      background: #18181b;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fafafa;
+    }
+
+    .stat-label {
+      color: #a1a1aa;
+      font-weight: 600;
+    }
+
+    .alert-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.32rem 0.7rem;
+      border-radius: 999px;
+      background: #18181b;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .alert-track {
+      width: 72px;
+      height: 8px;
+      border-radius: 999px;
+      background: #27272a;
+      overflow: hidden;
+    }
+
+    .alert-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      transition: width 0.12s linear;
+    }
+
+    .btn-mono {
+      padding: 0.38rem 0.78rem;
+      border-radius: 0.65rem;
+      background: #18181b;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-mono:hover {
+      background: #27272a;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary-mono {
+      padding: 0.8rem 1.8rem;
+      border-radius: 0.9rem;
+      background: #22c55e;
+      color: #09090b;
+      border: 2px solid #86efac;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(34, 197, 94, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary-mono:hover {
+      background: #4ade80;
+      transform: scale(1.03);
+      box-shadow: 0 0 38px rgba(74, 222, 128, 0.55);
+    }
+
+    .guide-toggle {
+      padding: 0.62rem 1.2rem;
+      border-radius: 999px;
+      background: #facc15;
+      color: #09090b;
+      border: 2px solid #fef08a;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.36);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .guide-toggle:hover {
+      background: #fde047;
+      transform: scale(1.03);
+      box-shadow: 0 0 30px rgba(250, 204, 21, 0.55);
+    }
+
+    .btn-danger-level {
+      padding: 0.8rem 1.8rem;
+      border-radius: 0.9rem;
+      background: #dc2626;
+      color: #ffffff;
+      border: 2px solid #ef4444;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(220, 38, 38, 0.42);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-danger-level:hover {
+      background: #b91c1c;
+      transform: scale(1.03);
+      box-shadow: 0 0 38px rgba(239, 68, 68, 0.65);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem;
+      margin: 0.7rem 0 0.9rem;
+    }
+
+    .chip {
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(24, 24, 27, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #e4e4e7;
+    }
+
+    .guide-box {
+      margin-top: 0.85rem;
+      padding: 0.85rem 1rem;
+      border-radius: 0.9rem;
+      background: rgba(15, 15, 18, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: left;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: #d4d4d8;
+    }
+
+    @media (min-width: 640px) {
+      .guide-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      background: #09090b;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .touch-dpad {
+      position: absolute;
+      left: max(0.85rem, env(safe-area-inset-left));
+      bottom: max(0.85rem, env(safe-area-inset-bottom));
+      z-index: 25;
+      display: none;
+      grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(3, 56px);
+      gap: 6px;
+      touch-action: none;
+    }
+
+    @media (pointer: coarse), (max-width: 820px) {
+      .touch-dpad.active-touch {
+        display: grid;
+      }
+    }
+
+    .dpad-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: rgba(24, 24, 27, 0.84);
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+      touch-action: none;
+    }
+
+    .dpad-btn:active,
+    .dpad-btn.pressed {
+      background: rgba(34, 197, 94, 0.85);
+      color: #09090b;
+      border-color: #86efac;
+      transform: scale(0.95);
+    }
+
+    .dpad-empty {
+      pointer-events: none;
+    }
+
+    .start-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: clamp(0.75rem, 2.5vw, 1.5rem);
+      gap: 0.75rem;
+      background: linear-gradient(180deg, rgba(9,9,11,0.04) 0%, rgba(9,9,11,0.28) 52%, rgba(9,9,11,0.95) 100%);
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .start-bg-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 26%;
+      opacity: 1;
+      filter: contrast(1.18) brightness(0.94);
+      pointer-events: none;
+    }
+
+    .start-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 600px;
+      padding: 1.15rem 1.35rem;
+      border-radius: 1.25rem;
+      background: rgba(9, 9, 11, 0.84);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      text-align: center;
+    }
+
+    @media (max-height: 680px) {
+      .start-screen {
+        justify-content: center;
+      }
+      .start-card {
+        padding: 0.9rem 1.1rem;
+      }
+      .chip-row {
+        margin: 0.55rem 0 0.75rem;
+      }
+    }
+
+    .overlay-modal {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(9, 9, 11, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 35;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      padding: 1.6rem;
+      border-radius: 1.2rem;
+      background: #111114;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      text-align: center;
+    }
+
+    .footer-hint {
+      padding: 0.45rem 0.9rem;
+      background: #0f0f12;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.76rem;
+      color: #a1a1aa;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .board-list {
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      text-align: left;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .board-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.75rem;
+      background: #18181b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.85rem;
+    }
+
+    .board-rank {
+      font-weight: 800;
+      color: #facc15;
+      min-width: 1.6rem;
+    }
+
+    .board-meta {
+      color: #a1a1aa;
+      font-size: 0.75rem;
+    }
+
+    .board-score {
+      font-weight: 800;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div id="gameShell" class="game-shell">
+    <header id="hudBar" class="hud-bar">
+      <div class="stat-group">
+        <div class="stat-pill">
+          <span id="hudScoreLabel" class="stat-label">Score:</span>
+          <span id="scoreVal">0</span>
+        </div>
+        <div class="stat-pill">
+          <span id="hudBestLabel" class="stat-label">Best:</span>
+          <span id="bestVal">0</span>
+        </div>
+        <div id="levelPill" class="stat-pill" title="Current kitchen level">
+          <span id="hudLevelLabel" class="stat-label">Level:</span>
+          <span id="levelVal">1/50</span>
+        </div>
+        <div id="goalPill" class="stat-pill" title="Progress to next level">
+          <span id="hudGoalLabel" class="stat-label">Goal:</span>
+          <span id="goalVal">0/5</span>
+        </div>
+        <div id="shieldPill" class="stat-pill" title="Every 5 fish — temporary invulnerability">
+          <span id="hudShieldLabel" class="stat-label">Fish Shield:</span>
+          <span id="salamiShieldVal">0/5</span>
+        </div>
+        <div class="alert-wrap">
+          <span id="alertText">Quiet Night</span>
+          <div class="alert-track">
+            <div id="alertFill" class="alert-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-group">
+        <select id="langSelect" class="btn-mono" aria-label="Language selector" title="Language / Език">
+          <option value="en" selected>EN</option>
+          <option value="bg">BG</option>
+          <option value="de">DE</option>
+          <option value="es">ES</option>
+          <option value="fr">FR</option>
+          <option value="ja">JA</option>
+          <option value="zh">ZH</option>
+        </select>
+        <button id="boardBtn" class="btn-mono" type="button">Leaderboard</button>
+        <button id="musicBtn" class="btn-mono" type="button">Music: ON</button>
+        <button id="audioBtn" class="btn-mono" type="button">Sound: ON</button>
+        <button id="pauseBtn" class="btn-mono" type="button">Pause</button>
+      </div>
+    </header>
+
+    <main class="canvas-wrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- On-screen Touch D-Pad for Mobile / Tablet -->
+      <div id="touchDpad" class="touch-dpad" aria-label="Touch directional controls">
+        <div class="dpad-empty"></div>
+        <button class="dpad-btn" type="button" data-dir="up" aria-label="Move Up">▲</button>
+        <div class="dpad-empty"></div>
+        <button class="dpad-btn" type="button" data-dir="left" aria-label="Move Left">◀</button>
+        <div class="dpad-empty"></div>
+        <button class="dpad-btn" type="button" data-dir="right" aria-label="Move Right">▶</button>
+        <div class="dpad-empty"></div>
+        <button class="dpad-btn" type="button" data-dir="down" aria-label="Move Down">▼</button>
+        <div class="dpad-empty"></div>
+      </div>
+
+      <!-- Start Screen with Kaya 3D-shaded ginger cat poster -->
+      <section id="startScreen" class="start-screen">
+        <svg class="start-bg-art" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="posterRim" cx="50%" cy="44%" r="50%">
+              <stop offset="0%" stop-color="#fb923c" stop-opacity="0.34" />
+              <stop offset="68%" stop-color="#ea580c" stop-opacity="0.09" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="catAmbient3D" cx="50%" cy="62%" r="48%">
+              <stop offset="0%" stop-color="#000000" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+            </radialGradient>
+            <pattern id="posterKitchenTiles" width="64" height="64" patternUnits="userSpaceOnUse">
+              <rect width="64" height="64" fill="#09090b" />
+              <rect width="32" height="32" fill="#ffffff" />
+              <rect x="32" y="32" width="32" height="32" fill="#ffffff" />
+            </pattern>
+            <linearGradient id="furGingerGrad" x1="12%" y1="0%" x2="92%" y2="100%">
+              <stop offset="0%" stop-color="#fff7ed" />
+              <stop offset="16%" stop-color="#fdba74" />
+              <stop offset="46%" stop-color="#f97316" />
+              <stop offset="80%" stop-color="#9a3412" />
+              <stop offset="100%" stop-color="#3b1205" />
+            </linearGradient>
+            <linearGradient id="creamFurGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="52%" stop-color="#ffedd5" />
+              <stop offset="88%" stop-color="#fdba74" />
+              <stop offset="100%" stop-color="#c2410c" />
+            </linearGradient>
+            <radialGradient id="irisGrad" cx="30%" cy="24%" r="76%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="22%" stop-color="#fef08a" />
+              <stop offset="62%" stop-color="#eab308" />
+              <stop offset="100%" stop-color="#422006" />
+            </radialGradient>
+            <linearGradient id="posterFridgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#b45309" />
+              <stop offset="55%" stop-color="#78350f" />
+              <stop offset="100%" stop-color="#451a03" />
+            </linearGradient>
+          </defs>
+
+          <rect width="1200" height="700" fill="#09090b" />
+          <rect width="1200" height="700" fill="url(#posterKitchenTiles)" />
+
+          <g opacity="0.32" pointer-events="none">
+            <rect x="820" y="368" width="136" height="96" rx="10" fill="#111827" stroke="#475569" stroke-width="2.5" />
+            <rect x="836" y="384" width="84" height="64" rx="6" fill="#09090b" stroke="#334155" stroke-width="1.5" />
+            <rect x="0" y="564" width="1200" height="136" fill="#0f172a" />
+            <rect x="0" y="556" width="1200" height="12" fill="#1e293b" />
+          </g>
+
+          <g pointer-events="none">
+            <rect x="52" y="24" width="290" height="122" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="4" />
+            <line x1="197" y1="24" x2="197" y2="146" stroke="#0f172a" stroke-width="3.5" />
+            <rect x="172" y="76" width="12" height="32" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8" />
+            <rect x="210" y="76" width="12" height="32" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8" />
+
+            <rect x="858" y="24" width="290" height="122" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="4" />
+            <line x1="1003" y1="24" x2="1003" y2="146" stroke="#0f172a" stroke-width="3.5" />
+            <rect x="978" y="76" width="12" height="32" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8" />
+            <rect x="1016" y="76" width="12" height="32" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8" />
+
+            <rect x="44" y="232" width="184" height="334" rx="14" fill="url(#posterFridgeGrad)" stroke="#fef08a" stroke-width="5" />
+            <line x1="44" y1="348" x2="228" y2="348" stroke="#451a03" stroke-width="4.5" />
+            <rect x="196" y="272" width="12" height="58" rx="4" fill="#ffffff" stroke="#1c1917" stroke-width="2.2" />
+            <rect x="196" y="378" width="12" height="94" rx="4" fill="#ffffff" stroke="#1c1917" stroke-width="2.2" />
+
+            <rect x="972" y="232" width="184" height="334" rx="14" fill="#15803d" stroke="#86efac" stroke-width="5" />
+            <line x1="972" y1="348" x2="1156" y2="348" stroke="#052e16" stroke-width="4.5" />
+            <rect x="992" y="272" width="12" height="58" rx="4" fill="#ffffff" stroke="#052e16" stroke-width="2.2" />
+            <rect x="992" y="378" width="12" height="94" rx="4" fill="#ffffff" stroke="#052e16" stroke-width="2.2" />
+          </g>
+
+          <ellipse cx="600" cy="310" rx="465" ry="315" fill="url(#posterRim)" />
+          <ellipse cx="600" cy="596" rx="340" ry="52" fill="url(#catAmbient3D)" />
+
+          <g transform="translate(600, 368)">
+            <path d="M-128,-102 L-186,-278 L-80,-208 L-34,-166 Z" fill="url(#furGingerGrad)" stroke="#431407" stroke-width="7.5" stroke-linejoin="round" />
+            <path d="M128,-102 L186,-278 L80,-208 L34,-166 Z" fill="url(#furGingerGrad)" stroke="#431407" stroke-width="7.5" stroke-linejoin="round" />
+            <path d="M-116,-122 L-154,-232 L-64,-165 Z" fill="#fda4af" opacity="0.9" />
+            <path d="M116,-122 L154,-232 L64,-165 Z" fill="#fda4af" opacity="0.9" />
+            <path d="M-160,-208 L-138,-182 M-146,-176 L-126,-156 M160,-208 L138,-182 M146,-176 L126,-156" stroke="#fff7ed" stroke-width="3.2" stroke-linecap="round" opacity="0.78" />
+
+            <path d="M-164,-54 L-202,-38 L-168,-20 L-198,-2 L-158,20 L-136,52" fill="url(#furGingerGrad)" stroke="#431407" stroke-width="6.5" stroke-linejoin="round" />
+            <path d="M164,-54 L202,-38 L168,-20 L198,-2 L158,20 L136,52" fill="url(#furGingerGrad)" stroke="#431407" stroke-width="6.5" stroke-linejoin="round" />
+
+            <ellipse cx="0" cy="-62" rx="168" ry="132" fill="url(#furGingerGrad)" stroke="#431407" stroke-width="8.5" />
+
+            <path d="M-38,-188 Q-28,-154 -34,-126 M-12,-194 Q-6,-156 -10,-122 M14,-194 Q10,-156 14,-122 M40,-188 Q34,-154 42,-126" stroke="#7c2d12" stroke-width="10.5" stroke-linecap="round" opacity="0.82" />
+            <path d="M-148,-76 L-112,-66 M-152,-46 L-116,-42 M148,-76 L112,-66 M152,-46 L116,-42" stroke="#7c2d12" stroke-width="7.5" stroke-linecap="round" opacity="0.6" />
+
+            <path d="M-92,-30 Q-48,-68 0,-42 Q48,-68 92,-30 Q74,64 0,78 Q-74,64 -92,-30 Z" fill="url(#creamFurGrad)" stroke="#9a3412" stroke-width="3.2" />
+
+            <g transform="translate(-64, -76)">
+              <ellipse cx="0" cy="0" rx="28" ry="34" fill="url(#irisGrad)" stroke="#431407" stroke-width="5.2" />
+              <ellipse cx="2" cy="1" rx="10" ry="24" fill="#09090b" />
+              <circle cx="-10" cy="-12" r="9.4" fill="#ffffff" />
+              <circle cx="10" cy="9" r="4.4" fill="#ffffff" opacity="0.9" />
+              <path d="M-28,-16 Q0,-40 28,-16" fill="none" stroke="#431407" stroke-width="5.5" stroke-linecap="round" />
+            </g>
+            <g transform="translate(64, -76)">
+              <ellipse cx="0" cy="0" rx="28" ry="34" fill="url(#irisGrad)" stroke="#431407" stroke-width="5.2" />
+              <ellipse cx="-2" cy="1" rx="10" ry="24" fill="#09090b" />
+              <circle cx="-10" cy="-12" r="9.4" fill="#ffffff" />
+              <circle cx="10" cy="9" r="4.4" fill="#ffffff" opacity="0.9" />
+              <path d="M-28,-16 Q0,-40 28,-16" fill="none" stroke="#431407" stroke-width="5.5" stroke-linecap="round" />
+            </g>
+
+            <path d="M-16,-24 Q0,-32 16,-24 Q9,-8 0,-5 Q-9,-8 -16,-24 Z" fill="#fb7185" stroke="#881337" stroke-width="2.6" />
+            <ellipse cx="-4" cy="-21" rx="4.6" ry="2.3" fill="#ffe4e6" opacity="0.85" />
+            <path d="M-34,4 Q-16,28 0,10 Q16,28 34,4" fill="none" stroke="#431407" stroke-width="5.8" stroke-linecap="round" />
+
+            <g stroke="#fff7ed" stroke-width="4.6" stroke-linecap="round" opacity="0.94">
+              <line x1="-126" y1="-26" x2="-254" y2="-58" />
+              <line x1="-130" y1="-4" x2="-264" y2="-10" />
+              <line x1="-124" y1="18" x2="-246" y2="40" />
+              <line x1="126" y1="-26" x2="254" y2="-58" />
+              <line x1="130" y1="-4" x2="264" y2="-10" />
+              <line x1="124" y1="18" x2="246" y2="40" />
+            </g>
+
+            <path d="M-164,250 Q-148,74 0,68 Q148,74 164,250 Z" fill="url(#furGingerGrad)" stroke="#431407" stroke-width="8.5" />
+            <path d="M-58,76 Q0,116 58,76 L46,248 L-46,248 Z" fill="url(#creamFurGrad)" />
+            <path d="M-112,135 Q-72,145 -52,162 M112,135 Q72,145 52,162" stroke="#7c2d12" stroke-width="7.2" stroke-linecap="round" opacity="0.48" />
+
+            <g transform="translate(152, 48) rotate(10)">
+              <path d="M-24,-10 L-44,-104 Q-44,-122 -27,-122 Q-11,-122 -10,-102 L-4,-12 Z" fill="url(#creamFurGrad)" stroke="#431407" stroke-width="6.5" stroke-linejoin="round" />
+              <path d="M4,-12 L24,-100 Q26,-118 42,-116 Q58,-114 54,-96 L32,-6 Z" fill="url(#creamFurGrad)" stroke="#431407" stroke-width="6.5" stroke-linejoin="round" />
+              <ellipse cx="-27" cy="-98" rx="7" ry="11" fill="#fda4af" opacity="0.65" />
+              <ellipse cx="38" cy="-92" rx="7" ry="11" fill="#fda4af" opacity="0.65" />
+              <rect x="-36" y="-8" width="96" height="88" rx="30" fill="url(#creamFurGrad)" stroke="#431407" stroke-width="6.8" />
+              <path d="M-28,26 L52,26 M-28,54 L48,54" stroke="#7c2d12" stroke-width="4.2" opacity="0.65" />
+              <ellipse cx="14" cy="14" rx="12" ry="7" fill="#fda4af" opacity="0.55" />
+            </g>
+          </g>
+        </svg>
+
+        <div class="start-card">
+          <div id="startLevelsTag" class="text-xs uppercase tracking-widest text-zinc-300 font-semibold">50 Levels</div>
+          <h1 id="startTitle" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Midnight Heist</h1>
+          <p id="startSubtitle" class="text-sm text-zinc-300 mt-1.5">
+            Sneak through the kitchen, collect fish, and avoid the lights and dogs.
+          </p>
+
+          <div class="chip-row">
+            <span id="chipMove" class="chip">WASD / Arrows / D-Pad — move</span>
+            <span id="chipSalami" class="chip">Fish — score &amp; goal</span>
+            <span id="chipShield" class="chip">5 fish = 4s shield</span>
+            <span id="chipLevels" class="chip">50 levels to win</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="guideToggleBtn" class="guide-toggle" type="button" aria-expanded="false" aria-controls="guideBox">
+              How to Play
+            </button>
+            <button id="startBtn" class="btn-primary-mono" type="button">Start Heist</button>
+            <button id="startBoardBtn" class="btn-mono" type="button">Leaderboard</button>
+            <div class="stat-pill">
+              <span id="startBestLabel" class="stat-label">Best:</span>
+              <span id="startBestVal">0 pts</span>
+            </div>
+          </div>
+
+          <div id="guideBox" class="guide-box hidden" aria-label="How to Play">
+            <div class="guide-grid">
+              <div id="guideQuiet"><strong>Quiet Night:</strong> Alert meter — “Quiet Night”, “Suspicion”, and “ALERT!”.</div>
+              <div id="guideLights"><strong>Lights:</strong> Fridges and microwaves raise alert; a red ring shows you are lit.</div>
+              <div id="guideDogs"><strong>Dogs:</strong> Patrol and chase; full alert or contact ends the heist.</div>
+              <div id="guideShield"><strong>Fish Shield:</strong> Every 5 fish grants a 4s shield (+0.4s per fish while active).</div>
+              <div id="guideCrumbs" class="sm:col-span-2"><strong>Salami &amp; Score:</strong> Salami slices give +15 pts but raise alert; bank points at level end.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- High Score Board Modal -->
+      <div id="boardModal" class="overlay-modal hidden">
+        <div class="modal-card">
+          <h2 id="boardTitle" class="text-2xl font-extrabold text-white">Leaderboard</h2>
+          <p id="boardSubtitle" class="text-sm text-zinc-300 mt-1">Top 8 Heists</p>
+          <div id="boardList" class="board-list"></div>
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <button id="closeBoardBtn" class="btn-primary-mono" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause / Game Over / Victory Modal -->
+      <div id="overlayModal" class="overlay-modal hidden">
+        <div class="modal-card">
+          <h2 id="overlayTitle" class="text-2xl font-extrabold text-white">Pause</h2>
+          <p id="overlayText" class="text-sm text-zinc-300 mt-2">The game is paused.</p>
+          <div id="overlayActions" class="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <button id="restartBtn" class="btn-primary-mono" type="button">Resume</button>
+            <button id="bankPointsBtn" class="btn-mono hidden" type="button">Bank Points</button>
+            <button id="mainMenuBtn" class="btn-mono" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="footerHint" class="footer-hint">
+      Move: WASD / Arrows / Touch D-Pad · Pause: P
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const gameShell = document.getElementById('gameShell');
+      const touchDpad = document.getElementById('touchDpad');
+
+      const scoreVal = document.getElementById('scoreVal');
+      const bestVal = document.getElementById('bestVal');
+      const levelVal = document.getElementById('levelVal');
+      const goalVal = document.getElementById('goalVal');
+      const salamiShieldVal = document.getElementById('salamiShieldVal');
+      const startBestVal = document.getElementById('startBestVal');
+      const alertText = document.getElementById('alertText');
+      const alertFill = document.getElementById('alertFill');
+
+      const startScreen = document.getElementById('startScreen');
+      const startBtn = document.getElementById('startBtn');
+      const overlayModal = document.getElementById('overlayModal');
+      const overlayTitle = document.getElementById('overlayTitle');
+      const overlayText = document.getElementById('overlayText');
+      const restartBtn = document.getElementById('restartBtn');
+      const bankPointsBtn = document.getElementById('bankPointsBtn');
+      const mainMenuBtn = document.getElementById('mainMenuBtn');
+
+      const langSelect = document.getElementById('langSelect');
+      const audioBtn = document.getElementById('audioBtn');
+      const musicBtn = document.getElementById('musicBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const boardBtn = document.getElementById('boardBtn');
+      const startBoardBtn = document.getElementById('startBoardBtn');
+      const guideToggleBtn = document.getElementById('guideToggleBtn');
+      const guideBox = document.getElementById('guideBox');
+      const boardModal = document.getElementById('boardModal');
+      const boardList = document.getElementById('boardList');
+      const closeBoardBtn = document.getElementById('closeBoardBtn');
+
+      const LANG_KEY = 'kaya_pantry_heist_lang_v1';
+      const SUPPORTED_LANGS = ['en', 'bg', 'de', 'es', 'fr', 'ja', 'zh'];
+      let currentLang = 'en';
+      try {
+        const savedLang = localStorage.getItem(LANG_KEY);
+        if (SUPPORTED_LANGS.includes(savedLang)) currentLang = savedLang;
+      } catch (_) {}
+
+      const LEVELS = Array.from({ length: 50 }, (_, idx) => {
+        const level = idx + 1;
+        // Progressive dogs: exact 10 at lvl 10, 20 at lvl 20, 30 at lvl 30, 40 at lvl 40, 50 at lvl 50
+        const mice = Math.max(1, Math.round(level));
+        const chaseMice = level === 1 ? 0 : Math.max(0, mice - 1);
+        const gridSize = Math.min(34, 6 + Math.floor((level - 1) * 0.58));
+        const fridges = Math.min(18, 1 + Math.floor((level - 1) / 3));
+        const microwaves = Math.min(16, Math.floor(level / 3));
+        const targetSalami = 5 + (level - 1) * 2;
+        return {
+          level,
+          cols: gridSize,
+          rows: gridSize,
+          fridges,
+          microwaves,
+          mice,
+          chaseMice,
+          targetSalami,
+          label: `${gridSize}×${gridSize} · ${mice} dogs`
+        };
+      });
+
+      const I18N = {
+        en: {
+          pageTitle: 'Midnight Pantry Heist (50 Levels)',
+          hudScore: 'Score:',
+          hudBest: 'Best:',
+          hudLevel: 'Level:',
+          hudGoal: 'Goal:',
+          hudShield: 'Fish Shield:',
+          levelTitle: 'Current kitchen level',
+          goalTitle: 'Progress to next level',
+          shieldTitle: 'Every 5 fish — temporary invulnerability',
+          langTitle: 'Language',
+          alertQuiet: 'Quiet Night',
+          alertSuspicion: 'Suspicion',
+          alertAlarm: 'ALERT!',
+          board: 'Leaderboard',
+          musicOn: 'Music: ON',
+          musicOff: 'Music: OFF',
+          soundOn: 'Sound: ON',
+          soundOff: 'Sound: OFF',
+          pause: 'Pause',
+          resume: 'Resume',
+          levelsTag: '50 Levels',
+          startTitle: 'Midnight Heist',
+          startSubtitle: 'Sneak through the kitchen, collect fish, and avoid the lights and dogs.',
+          chipMove: 'WASD / Arrows / D-Pad — move',
+          chipSalami: 'Fish — score & goal',
+          chipShield: '5 fish = 4s shield',
+          chipLevels: '50 levels to win',
+          guideShow: 'How to Play',
+          guideHide: 'Hide "How to Play"',
+          startHeist: 'Start Heist',
+          ptsSuffix: 'pts',
+          guideQuiet: '<strong>Quiet Night:</strong> Alert meter — “Quiet Night”, “Suspicion”, and “ALERT!”.',
+          guideLights: '<strong>Lights:</strong> Fridges and microwaves raise alert; a red ring shows you are lit.',
+          guideDogs: '<strong>Dogs:</strong> Patrol and chase; full alert or contact ends the heist.',
+          guideShield: '<strong>Fish Shield:</strong> Every 5 fish grants a 4s shield (+0.4s per fish while active).',
+          guideCrumbs: '<strong>Salami &amp; Score:</strong> Salami slices give +15 pts but raise alert; bank points at level end.',
+          boardTitle: 'Leaderboard',
+          boardSubtitle: 'Top 8 Heists',
+          close: 'Close',
+          boardEmpty: 'No runs recorded yet.',
+          outcomeHeist: 'Heist',
+          outcomeBanked: 'Banked',
+          outcomeCaught: 'Caught',
+          outcomeVictory: 'Victory 50/50',
+          boardMeta: (lvl, salami, date) => `Level ${lvl}/50 · ${salami} fish · ${date}`,
+          pausedTitle: 'Pause',
+          pausedText: 'The game is paused. Press Resume or P.',
+          bankPoints: 'Bank Points',
+          mainMenu: 'Main Menu',
+          levelClearTitle: 'Congratulations, you made it',
+          levelClearText: (lvl, sc, best) => `Level ${lvl}/30 cleared! Current score: ${sc} · Best: ${best}`,
+          nextLevelBtn: 'Dare to steal more?',
+          bankedTitle: 'Points banked!',
+          bankedText: (sc, lvl, best) => `Safely banked ${sc} points at Level ${lvl}/30. Best: ${best}`,
+          playAgain: 'Play Again',
+          gameOverTitle: 'Heist Over!',
+          gameOverText: (reason, sc, best) => `${reason} Score: ${sc} · Best: ${best}`,
+          tryAgain: 'Try Again',
+          reasonLight: 'Lit by the fridge / microwave!',
+          reasonDog: 'Caught by a dog!',
+          victoryTitle: 'Victory! Level 30 Cleared!',
+          victoryText: (salami, sc, best) => `Kaya raided the whole kitchen through Level 30, collected ${salami} fish, and scored ${sc} pts. (Best: ${best})`,
+          footerHint: 'Move: WASD / Arrows / Touch D-Pad · Pause: P · Fullscreen: F',
+          secSuffix: 's',
+          shieldBanner: '5 FISH — SHIELD 4s!',
+          shieldPlus: 'Fish! +50 (+0.4s shield)',
+          salamiPopup: (charge) => `Fish! +50 (${charge}/5)`,
+          victoryTitle: 'Victory! Level 50 Cleared!',
+          victoryText: (salami, sc, best) => `Kaya raided the whole kitchen through Level 50, collected ${salami} fish, and scored ${sc} pts. (Best: ${best})`,
+          footerHint: 'Move: WASD / Arrows / Touch D-Pad · Pause: P',
+          secSuffix: 's',
+          shieldBanner: '5 FISH — SHIELD 4s!',
+          shieldPlus: 'Fish! +50 (+0.4s shield)',
+          salamiPopup: (charge) => `Fish! +50 (${charge}/5)`,
+          crumbPopup: 'Salami! +15',
+          levelBanner: (lvl, label) => `Level ${lvl}: ${label}`,
+          levelLabels: []
+        },
+        bg: {
+          pageTitle: 'Среднощен обир в килера (50 нива)',
+          hudScore: 'Точки:',
+          hudBest: 'Рекорд:',
+          hudLevel: 'Ниво:',
+          hudGoal: 'Цел:',
+          hudShield: 'Риба щит:',
+          levelTitle: 'Текущо ниво на кухнята',
+          goalTitle: 'Прогрес към следващото ниво',
+          shieldTitle: 'На всеки 5 риби — временна неуязвимост',
+          langTitle: 'Език',
+          alertQuiet: 'Тиха нощ',
+          alertSuspicion: 'Подозрение',
+          alertAlarm: 'ТРЕВОГА!',
+          board: 'Класация',
+          musicOn: 'Музика: ВКЛ',
+          musicOff: 'Музика: ИЗКЛ',
+          soundOn: 'Звук: ВКЛ',
+          soundOff: 'Звук: ИЗКЛ',
+          pause: 'Пауза',
+          resume: 'Продължи',
+          fullscreen: 'Цял екран',
+          levelsTag: '50 нива',
+          startTitle: 'Среднощен обир',
+          startSubtitle: 'Прокрадвай се из кухнята, събирай риба и избягвай светлините и кучетата.',
+          chipMove: 'WASD / Стрелки / D-Pad — движение',
+          chipSalami: 'Риба — точки и цел',
+          chipShield: '5 риби = 4с щит',
+          chipLevels: '50 нива до победа',
+          guideShow: 'Как се играе',
+          guideHide: 'Скрий „Как се играе“',
+          startHeist: 'Започни обира',
+          ptsSuffix: 'т.',
+          guideQuiet: '<strong>Тиха нощ:</strong> Индикатор за тревога — „Тиха нощ“, „Подозрение“ и „ТРЕВОГА!“. ',
+          guideLights: '<strong>Светлини:</strong> Хладилниците и микровълновите вдигат тревога; червен контур показва, че си осветена.',
+          guideDogs: '<strong>Кучета:</strong> Патрулират и гонят; при пълна тревога или допир обирът приключва.',
+          guideShield: '<strong>Риба щит:</strong> На всеки 5 риби получаваш 4 сек. щит (и +0.4с за нова риба по време на щита).',
+          guideCrumbs: '<strong>Салам и точки:</strong> Саламът дава +15 т., но качва тревогата; в края на ниво можеш да запазиш точките.',
+          boardTitle: 'Табло с рекорди',
+          boardSubtitle: 'Топ 8 обира на Кая',
+          close: 'Затвори',
+          boardEmpty: 'Все още няма записани обири.',
+          outcomeHeist: 'Обир',
+          outcomeBanked: 'Запазени',
+          outcomeCaught: 'Хваната',
+          outcomeVictory: 'Победа 50/50',
+          boardMeta: (lvl, salami, date) => `Ниво ${lvl}/50 · ${salami} риби · ${date}`,
+          pausedTitle: 'Пауза',
+          pausedText: 'Играта е на пауза. Натисни Продължи или P.',
+          bankPoints: 'Запази точките',
+          mainMenu: 'Главно меню',
+          levelClearTitle: 'Честито, вие успяхте',
+          levelClearText: (lvl, sc, best) => `Ниво ${lvl}/30 приключено! Текущи точки: ${sc} · Рекорд: ${best}`,
+          nextLevelBtn: 'Стиска ли ти да откраднеш още ?',
+          bankedTitle: 'Точките са запазени!',
+          bankedText: (sc, lvl, best) => `Прибра безопасно ${sc} точки на Ниво ${lvl}/30. Рекорд: ${best}`,
+          playAgain: 'Играй отново',
+          gameOverTitle: 'Край на обира!',
+          gameOverText: (reason, sc, best) => `${reason} Точки: ${sc} · Рекорд: ${best}`,
+          tryAgain: 'Опитай отново',
+          reasonLight: 'Осветен от хладилника / микровълновата!',
+          reasonDog: 'Хваната от куче!',
+          victoryTitle: 'Победа! Ниво 30 преминато!',
+          victoryText: (salami, sc, best) => `Кая обра цялата кухня до 30-то ниво, събра ${salami} риби и постигна ${sc} т. (Рекорд: ${best})`,
+          footerHint: 'Движение: WASD / Стрелки / D-Pad · Пауза: P · Цял екран: F',
+          secSuffix: 'с',
+          shieldBanner: '5 РИБИ — ЩИТ 4с!',
+          shieldPlus: 'Риба! +50 (+0.4с щит)',
+          salamiPopup: (charge) => `Риба! +50 (${charge}/5)`,
+          victoryTitle: 'Победа! Ниво 50 преминато!',
+          victoryText: (salami, sc, best) => `Кая обра цялата кухня до 50-то ниво, събра ${salami} риби и постигна ${sc} т. (Рекорд: ${best})`,
+          footerHint: 'Движение: WASD / Стрелки / D-Pad · Пауза: P · Цял екран: F',
+          secSuffix: 'с',
+          shieldBanner: '5 РИБИ — ЩИТ 4с!',
+          shieldPlus: 'Риба! +50 (+0.4с щит)',
+          salamiPopup: (charge) => `Риба! +50 (${charge}/5)`,
+          crumbPopup: 'Салам! +15',
+          levelBanner: (lvl, label) => `Ниво ${lvl}: ${label}`,
+          levelLabels: []
+        },
+        de: {
+          pageTitle: 'Mitternachts-Speisekammer-Raub (50 Level)',
+          hudScore: 'Punkte:',
+          hudBest: 'Rekord:',
+          hudLevel: 'Level:',
+          hudGoal: 'Ziel:',
+          hudShield: 'Fisch-Schild:',
+          levelTitle: 'Aktuelles Küchenlevel',
+          goalTitle: 'Fortschritt zum nächsten Level',
+          shieldTitle: 'Alle 5 Fische — kurze Unverwundbarkeit',
+          langTitle: 'Sprache',
+          alertQuiet: 'Ruhige Nacht',
+          alertSuspicion: 'Verdacht',
+          alertAlarm: 'ALARM!',
+          board: 'Bestenliste',
+          musicOn: 'Musik: AN',
+          musicOff: 'Musik: AUS',
+          soundOn: 'Ton: AN',
+          soundOff: 'Ton: AUS',
+          pause: 'Pause',
+          resume: 'Weiter',
+          fullscreen: 'Vollbild',
+          levelsTag: '50 Level',
+          startTitle: 'Mitternachts-Raub',
+          startSubtitle: 'Schleiche durch die Küche, sammle Fisch und meide Lichter und Hunde.',
+          chipMove: 'WASD / Pfeile / D-Pad — bewegen',
+          chipSalami: 'Fisch — Punkte & Ziel',
+          chipShield: '5 Fische = 4s Schild',
+          chipLevels: '50 Level zum Sieg',
+          guideShow: 'Anleitung',
+          guideHide: 'Anleitung ausblenden',
+          startHeist: 'Raub starten',
+          ptsSuffix: 'Pkt.',
+          guideQuiet: '<strong>Ruhige Nacht:</strong> Alarmleiste — „Ruhige Nacht“, „Verdacht“ und „ALARM!“. ',
+          guideLights: '<strong>Lichter:</strong> Kühlschränke und Mikrowellen erhöhen den Alarm; ein roter Ring zeigt Lichtkontakt.',
+          guideDogs: '<strong>Hunde:</strong> Patrouillieren und jagen; voller Alarm oder Kontakt beendet den Raub.',
+          guideShield: '<strong>Fisch-Schild:</strong> Alle 5 Fische geben 4s Schild (+0,4s pro Fisch währenddessen).',
+          guideCrumbs: '<strong>Salami &amp; Punkte:</strong> Salamischeiben geben +15 Pkt., erhöhen aber den Alarm; am Levelende sichern.',
+          boardTitle: 'Bestenliste',
+          boardSubtitle: 'Top 8 Raubzüge',
+          close: 'Schließen',
+          boardEmpty: 'Noch keine Läufe gespeichert.',
+          outcomeHeist: 'Raubzug',
+          outcomeBanked: 'Gesichert',
+          outcomeCaught: 'Erwischt',
+          outcomeVictory: 'Sieg 50/50',
+          boardMeta: (lvl, salami, date) => `Level ${lvl}/50 · ${salami} Fische · ${date}`,
+          pausedTitle: 'Pause',
+          pausedText: 'Das Spiel ist pausiert. Drücke Weiter oder P.',
+          bankPoints: 'Punkte sichern',
+          mainMenu: 'Hauptmenü',
+          levelClearTitle: 'Geschafft!',
+          levelClearText: (lvl, sc, best) => `Level ${lvl}/30 geschafft! Punkte: ${sc} · Rekord: ${best}`,
+          nextLevelBtn: 'Noch mehr stehlen?',
+          bankedTitle: 'Punkte gesichert!',
+          bankedText: (sc, lvl, best) => `${sc} Punkte auf Level ${lvl}/30 gesichert. Rekord: ${best}`,
+          playAgain: 'Nochmal spielen',
+          gameOverTitle: 'Raub vorbei!',
+          gameOverText: (reason, sc, best) => `${reason} Punkte: ${sc} · Rekord: ${best}`,
+          tryAgain: 'Erneut versuchen',
+          reasonLight: 'Vom Kühlschrank / der Mikrowelle erwischt!',
+          reasonDog: 'Von einem Hund geschnappt!',
+          victoryTitle: 'Sieg! Level 50 geschafft!',
+          victoryText: (salami, sc, best) => `Kaya schaffte alle 50 Level, sammelte ${salami} Fische und erzielte ${sc} Pkt. (Rekord: ${best})`,
+          footerHint: 'Bewegen: WASD / Pfeile / D-Pad · Pause: P · Vollbild: F',
+          secSuffix: 's',
+          shieldBanner: '5 FISCHE — SCHILD 4s!',
+          shieldPlus: 'Fisch! +50 (+0,4s Schild)',
+          salamiPopup: (charge) => `Fisch! +50 (${charge}/5)`,
+          crumbPopup: 'Salami! +15',
+          levelBanner: (lvl, label) => `Level ${lvl}: ${label}`,
+          levelLabels: []
+        },
+        es: {
+          pageTitle: 'Atraco en la despensa a medianoche (50 niveles)',
+          hudScore: 'Puntos:',
+          hudBest: 'Récord:',
+          hudLevel: 'Nivel:',
+          hudGoal: 'Meta:',
+          hudShield: 'Escudo pez:',
+          levelTitle: 'Nivel actual de la cocina',
+          goalTitle: 'Progreso al siguiente nivel',
+          shieldTitle: 'Cada 5 peces — invulnerabilidad temporal',
+          langTitle: 'Idioma',
+          alertQuiet: 'Noche tranquila',
+          alertSuspicion: 'Sospecha',
+          alertAlarm: '¡ALERTA!',
+          board: 'Clasificación',
+          musicOn: 'Música: ON',
+          musicOff: 'Música: OFF',
+          soundOn: 'Sonido: ON',
+          soundOff: 'Sonido: OFF',
+          pause: 'Pausa',
+          resume: 'Continuar',
+          fullscreen: 'Pantalla completa',
+          levelsTag: '50 niveles',
+          startTitle: 'Atraco a medianoche',
+          startSubtitle: 'Cuélate por la cocina, recoge peces y evita las luces y los perros.',
+          chipMove: 'WASD / Flechas / D-Pad — mover',
+          chipSalami: 'Pez — puntos y meta',
+          chipShield: '5 peces = 4s escudo',
+          chipLevels: '50 niveles para ganar',
+          guideShow: 'Cómo jugar',
+<!-- ... existing code ...
+          outcomeBanked: 'Guardado',
+          outcomeCaught: 'Atrapado',
+          outcomeVictory: 'Victoria 50/50',
+          boardMeta: (lvl, salami, date) => `Nivel ${lvl}/50 · ${salami} peces · ${date}`,
+          pausedTitle: 'Pausa',
+          pausedText: 'Juego en pausa. Pulsa Continuar o P.',
+          bankPoints: 'Guardar puntos',
+          mainMenu: 'Menú principal',
+          levelClearTitle: '¡Nivel superado!',
+          levelClearText: (lvl, sc, best) => `¡Nivel ${lvl}/30 completado! Puntos: ${sc} · Récord: ${best}`,
+          nextLevelBtn: '¿Te atreves a robar más?',
+          bankedTitle: '¡Puntos guardados!',
+          bankedText: (sc, lvl, best) => `Guardaste ${sc} puntos en el nivel ${lvl}/30. Récord: ${best}`,
+          playAgain: 'Jugar de nuevo',
+          gameOverTitle: '¡Fin del atraco!',
+          gameOverText: (reason, sc, best) => `${reason} Puntos: ${sc} · Récord: ${best}`,
+          tryAgain: 'Reintentar',
+          reasonLight: '¡Iluminado por la nevera o el microondas!',
+          reasonDog: '¡Atrapado por un perro!',
+          victoryTitle: '¡Victoria! ¡Nivel 30 superado!',
+          victoryText: (salami, sc, best) => `Kaya completó los 30 niveles, reunió ${salami} peces y logró ${sc} pts. (Récord: ${best})`,
+          footerHint: 'Mover: WASD / Flechas / D-Pad · Pausa: P · Pantalla completa: F',
+          secSuffix: 's',
+          shieldBanner: '¡5 PECES — ESCUDO 4s!',
+          shieldPlus: '¡Pez! +50 (+0,4s escudo)',
+          salamiPopup: (charge) => `¡Pez! +50 (${charge}/5)`,
+          crumbPopup: '¡Salami! +15',
+          levelBanner: (lvl, label) => `Nivel ${lvl}: ${label}`,
+          levelLabels: LEVELS.map(l => l.label)
+        },
+        fr: {
+          pageTitle: 'Casse nocturne au garde-manger (30 niveaux)',
+          hudScore: 'Score :',
+          hudBest: 'Record :',
+          hudLevel: 'Niveau :',
+          hudGoal: 'Objectif :',
+          hudShield: 'Bouclier poisson :',
+          levelTitle: 'Niveau actuel de la cuisine',
+          goalTitle: 'Progression vers le niveau suivant',
+          shieldTitle: 'Tous les 5 poissons — invulnérabilité temporaire',
+          langTitle: 'Langue',
+          alertQuiet: 'Nuit calme',
+          alertSuspicion: 'Soupçon',
+          alertAlarm: 'ALERTE !',
+          board: 'Classement',
+          musicOn: 'Musique : ON',
+          musicOff: 'Musique : OFF',
+          soundOn: 'Son : ON',
+          soundOff: 'Son : OFF',
+          pause: 'Pause',
+          resume: 'Reprendre',
+          fullscreen: 'Plein écran',
+          levelsTag: '30 niveaux',
+          startTitle: 'Casse de minuit',
+          startSubtitle: 'Faufile-toi dans la cuisine, ramasse du poisson et évite lumières et chiens.',
+          chipMove: 'WASD / Flèches / D-Pad — déplacer',
+          chipSalami: 'Poisson — score & objectif',
+          chipShield: '5 poissons = 4s bouclier',
+          chipLevels: '30 niveaux pour gagner',
+          guideShow: 'Comment jouer',
+          guideHide: 'Masquer « Comment jouer »',
+          victoryTitle: '¡Victoria! ¡Nivel 50 superado!',
+          victoryText: (salami, sc, best) => `Kaya completó los 50 niveles, reunió ${salami} peces y logró ${sc} pts. (Récord: ${best})`,
+          footerHint: 'Mover: WASD / Flechas / D-Pad · Pausa: P · Pantalla completa: F',
+          secSuffix: 's',
+          shieldBanner: '¡5 PECES — ESCUDO 4s!',
+          shieldPlus: '¡Pez! +50 (+0,4s escudo)',
+          salamiPopup: (charge) => `¡Pez! +50 (${charge}/5)`,
+          crumbPopup: '¡Salami! +15',
+          levelBanner: (lvl, label) => `Nivel ${lvl}: ${label}`,
+          levelLabels: []
+        },
+        fr: {
+          pageTitle: 'Casse nocturne au garde-manger (30 niveaux)',
+          pageTitle: 'Casse nocturne au garde-manger (50 niveaux)',
+          hudScore: 'Score :',
+<!-- ... existing code ...
+          fullscreen: 'Plein écran',
+          levelsTag: '50 niveaux',
+          startTitle: 'Casse de minuit',
+          startSubtitle: 'Faufile-toi dans la cuisine, ramasse du poisson et évite lumières et chiens.',
+          chipMove: 'WASD / Flèches / D-Pad — déplacer',
+          chipSalami: 'Poisson — score & objectif',
+          chipShield: '5 poissons = 4s bouclier',
+          chipLevels: '50 niveaux pour gagner',
+          guideShow: 'Comment jouer',
+<!-- ... existing code ...
+          outcomeBanked: 'Sécurisé',
+          outcomeCaught: 'Attrapé',
+          outcomeVictory: 'Victoire 50/50',
+          boardMeta: (lvl, salami, date) => `Niveau ${lvl}/50 · ${salami} poissons · ${date}`,
+          pausedTitle: 'Pause',
+<!-- ... existing code ...
+          victoryTitle: 'Victoire ! Niveau 50 réussi !',
+          victoryText: (salami, sc, best) => `Kaya a terminé les 50 niveaux, pris ${salami} poissons et marqué ${sc} pts. (Record : ${best})`,
+          footerHint: 'Déplacer : WASD / Flèches / D-Pad · Pause : P · Plein écran : F',
+          secSuffix: 's',
+          shieldBanner: '5 POISSONS — BOUCLIER 4s !',
+          shieldPlus: 'Poisson ! +50 (+0,4s bouclier)',
+          salamiPopup: (charge) => `サラミ! +50 (${charge}/5)`,
+          crumbPopup: 'サラミ! +15',
+          levelBanner: (lvl, label) => `ステージ ${lvl}: ${label}`,
+          levelLabels: []
+        },
+        zh: {
+          pageTitle: '午夜储藏室大劫案（50关）',
+          hudScore: '得分:',
+          hudBest: '最高:',
+          hudLevel: '关卡:',
+          hudGoal: '目标:',
+          hudShield: '鱼盾:',
+          levelTitle: '当前厨房关卡',
+          goalTitle: '前往下一关的进度',
+          shieldTitle: '每5条鱼 — 临时无敌',
+          langTitle: '语言',
+          alertQuiet: '宁静之夜',
+          alertSuspicion: '可疑',
+          alertAlarm: '警报！',
+          board: '排行榜',
+          musicOn: '音乐: 开',
+          musicOff: '音乐: 关',
+          soundOn: '音效: 开',
+          soundOff: '音效: 关',
+          pause: '暂停',
+          resume: '继续',
+          fullscreen: '全屏',
+          levelsTag: '50关',
+          startTitle: '午夜大劫案',
+          startSubtitle: '潜入厨房收集小鱼，避开灯光和狗狗。',
+          chipMove: 'WASD / 方向键 / 虚拟摇杆 — 移动',
+          chipSalami: '小鱼 — 得分与目标',
+          chipShield: '5条鱼 = 4秒护盾',
+          chipLevels: '通关50关获胜',
+          guideShow: '玩法说明',
+          guideHide: '隐藏“玩法说明”',
+          startHeist: '开始行动',
+          ptsSuffix: '分',
+          guideQuiet: '<strong>宁静之夜：</strong> 警报槽——“宁静之夜”、“可疑”和“警报！”。',
+          guideLights: '<strong>灯光：</strong> 冰箱和微波炉会提高警报；红圈表示你已被照亮。',
+          guideDogs: '<strong>狗狗：</strong> 巡逻并追击；警报满或被碰到即失败。',
+          guideShield: '<strong>鱼盾：</strong> 每5条鱼获得4秒护盾（护盾期间每条鱼额外+0.4秒）。',
+          guideCrumbs: '<strong>萨拉米与得分：</strong> 萨拉米+15分但会提高警报；关末可存入分数。',
+          boardTitle: '排行榜',
+          boardSubtitle: '最佳8次行动',
+          close: '关闭',
+          boardEmpty: '暂无记录。',
+          outcomeHeist: '行动',
+          outcomeBanked: '已存分',
+          outcomeCaught: '被抓',
+          outcomeVictory: '通关 50/50',
+          boardMeta: (lvl, salami, date) => `第${lvl}/50关 · ${salami}条鱼 · ${date}`,
+          pausedTitle: '暂停',
+          victoryTitle: '胜利！通关第50关！',
+          victoryText: (salami, sc, best) => `卡雅闯过了全部50关，收集了${salami}条鱼，获得${sc}分！（最高：${best}）`,
+          footerHint: '移动: WASD / 方向键 / 虚拟摇杆 · 暂停: P · 全屏: F',
+          secSuffix: '秒',
+          shieldBanner: '5条鱼 — 4秒护盾！',
+          shieldPlus: '小鱼! +50 (+0.4秒护盾)',
+          salamiPopup: (charge) => `小鱼! +50 (${charge}/5)`,
+          crumbPopup: '萨拉米! +15',
+          levelBanner: (lvl, label) => `第${lvl}关: ${label}`,
+          levelLabels: []
+        }
+      };
+
+      Object.keys(I18N).forEach((langKey) => {
+        const tr = I18N[langKey];
+        if (!tr.levelLabels || tr.levelLabels.length === 0) {
+          tr.levelLabels = LEVELS.map((cfg) => {
+            if (langKey === 'bg') return `${cfg.cols}×${cfg.rows} · ${cfg.mice} кучета`;
+            if (langKey === 'zh') return `${cfg.cols}×${cfg.rows} · ${cfg.mice} 只狗`;
+            return cfg.label;
+          });
+        }
+      });
+
+      function t() {
+        return I18N[currentLang] || I18N.en;
+      }
+
+      function applyLanguage() {
+        const tr = t();
+        document.documentElement.lang = currentLang;
+        document.title = tr.pageTitle;
+        langSelect.value = currentLang;
+        langSelect.title = tr.langTitle;
+
+        document.getElementById('hudScoreLabel').textContent = tr.hudScore;
+        document.getElementById('hudBestLabel').textContent = tr.hudBest;
+        document.getElementById('hudLevelLabel').textContent = tr.hudLevel;
+        document.getElementById('hudGoalLabel').textContent = tr.hudGoal;
+        document.getElementById('hudShieldLabel').textContent = tr.hudShield;
+        document.getElementById('levelPill').title = tr.levelTitle;
+        document.getElementById('goalPill').title = tr.goalTitle;
+        document.getElementById('shieldPill').title = tr.shieldTitle;
+
+        boardBtn.textContent = tr.board;
+        startBoardBtn.textContent = tr.board;
+        musicBtn.textContent = musicEnabled ? tr.musicOn : tr.musicOff;
+        audioBtn.textContent = audioEnabled ? tr.soundOn : tr.soundOff;
+        pauseBtn.textContent = gameState === 'paused' ? tr.resume : tr.pause;
+
+        document.getElementById('startLevelsTag').textContent = tr.levelsTag;
+        document.getElementById('startTitle').textContent = tr.startTitle;
+        document.getElementById('startSubtitle').textContent = tr.startSubtitle;
+        document.getElementById('chipMove').textContent = tr.chipMove;
+        document.getElementById('chipSalami').textContent = tr.chipSalami;
+        document.getElementById('chipShield').textContent = tr.chipShield;
+        document.getElementById('chipLevels').textContent = tr.chipLevels;
+
+        const guideExpanded = guideToggleBtn.getAttribute('aria-expanded') === 'true';
+        guideToggleBtn.textContent = guideExpanded ? tr.guideHide : tr.guideShow;
+        startBtn.textContent = tr.startHeist;
+        document.getElementById('startBestLabel').textContent = tr.hudBest;
+
+        document.getElementById('guideQuiet').innerHTML = tr.guideQuiet;
+        document.getElementById('guideLights').innerHTML = tr.guideLights;
+        document.getElementById('guideDogs').innerHTML = tr.guideDogs;
+        document.getElementById('guideShield').innerHTML = tr.guideShield;
+        document.getElementById('guideCrumbs').innerHTML = tr.guideCrumbs;
+
+        document.getElementById('boardTitle').textContent = tr.boardTitle;
+        document.getElementById('boardSubtitle').textContent = tr.boardSubtitle;
+        closeBoardBtn.textContent = tr.close;
+
+        bankPointsBtn.textContent = tr.bankPoints;
+        mainMenuBtn.textContent = tr.mainMenu;
+        document.getElementById('footerHint').textContent = tr.footerHint;
+
+        if (gameState === 'paused') {
+          overlayTitle.textContent = tr.pausedTitle;
+          overlayText.textContent = tr.pausedText;
+          restartBtn.textContent = tr.resume;
+        } else if (gameState === 'level_clear') {
+          overlayTitle.textContent = tr.levelClearTitle;
+          overlayText.textContent = tr.levelClearText(level, score, highScore);
+          restartBtn.textContent = tr.nextLevelBtn;
+        } else if (gameState === 'victory') {
+          overlayTitle.textContent = tr.bankedTitle;
+          overlayText.textContent = tr.bankedText(score, level, highScore);
+          restartBtn.textContent = tr.playAgain;
+        } else if (gameState === 'gameover') {
+          overlayTitle.textContent = tr.gameOverTitle;
+          restartBtn.textContent = tr.tryAgain;
+        }
+
+        if (!boardModal.classList.contains('hidden')) {
+          renderLeaderboard();
+        }
+        updateHud();
+      }
+
+      const STORAGE_KEY = 'kaya_pantry_heist_best_v1';
+      const BOARD_KEY = 'kaya_pantry_heist_board_v1';
+      let highScore = loadHighScore();
+      let leaderboard = loadLeaderboard();
+
+      function loadHighScore() {
+        try {
+          return Number(localStorage.getItem(STORAGE_KEY) || '0') || 0;
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      function saveHighScore(val) {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(val));
+        } catch (_) {}
+      }
+
+      function loadLeaderboard() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(BOARD_KEY) || '[]');
+          if (!Array.isArray(raw)) return [];
+          return raw
+            .filter(entry => entry && typeof entry.score === 'number')
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 8);
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveLeaderboard(entries) {
+        try {
+          localStorage.setItem(BOARD_KEY, JSON.stringify(entries.slice(0, 8)));
+        } catch (_) {}
+      }
+
+      function recordRunToLeaderboard(outcomeLabel) {
+        if (score <= 0) return;
+        const now = new Date();
+        const localeMap = {
+          bg: 'bg-BG',
+          de: 'de-DE',
+          es: 'es-ES',
+          fr: 'fr-FR',
+          ja: 'ja-JP',
+          zh: 'zh-CN',
+          en: 'en-US'
+        };
+        const dateStr = now.toLocaleDateString(localeMap[currentLang] || 'en-US', { day: '2-digit', month: '2-digit' });
+        leaderboard.push({
+          score,
+          level,
+          salami: salamiCollected,
+          outcome: outcomeLabel,
+          date: dateStr
+        });
+        leaderboard.sort((a, b) => b.score - a.score);
+        leaderboard = leaderboard.slice(0, 8);
+        saveLeaderboard(leaderboard);
+        if (leaderboard[0] && leaderboard[0].score > highScore) {
+          highScore = leaderboard[0].score;
+          saveHighScore(highScore);
+        }
+      }
+
+      function renderLeaderboard() {
+        const tr = t();
+        boardList.innerHTML = '';
+        if (!leaderboard.length) {
+          const empty = document.createElement('div');
+          empty.className = 'board-row';
+          empty.innerHTML = `<span class="board-meta">${tr.boardEmpty}</span>`;
+          boardList.appendChild(empty);
+          return;
+        }
+        leaderboard.forEach((entry, idx) => {
+          const row = document.createElement('div');
+          row.className = 'board-row';
+          row.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="board-rank">#${idx + 1}</span>
+              <div>
+                <div class="font-bold text-white">${entry.outcome || tr.outcomeHeist}</div>
+                <div class="board-meta">${tr.boardMeta(entry.level, entry.salami, entry.date)}</div>
+              </div>
+            </div>
+            <div class="board-score">${entry.score} ${tr.ptsSuffix}</div>
+          `;
+          boardList.appendChild(row);
+        });
+      }
+
+      function openLeaderboard() {
+        renderLeaderboard();
+        boardModal.classList.remove('hidden');
+      }
+
+      function closeLeaderboard() {
+        boardModal.classList.add('hidden');
+      }
+
+      function returnToMainMenu() {
+        gameState = 'start';
+        alertLevel = 0;
+        clearTouchDirs();
+        overlayModal.classList.add('hidden');
+        boardModal.classList.add('hidden');
+        bankPointsBtn.classList.add('hidden');
+        startScreen.classList.remove('hidden');
+        pauseBtn.textContent = t().pause;
+        updateHud();
+      }
+
+      let audioCtx = null;
+      let audioEnabled = true;
+      let musicEnabled = true;
+      let bgmTimer = null;
+      let bgmStep = 0;
+
+      const AMBIENT_CHORDS = [
+        [293.66, 349.23, 440.0, 523.25],
+        [233.08, 293.66, 349.23, 440.0],
+        [196.0, 233.08, 293.66, 349.23],
+        [220.0, 293.66, 329.63, 440.0]
+      ];
+      const AMBIENT_BASS = [73.42, 58.27, 49.0, 55.0];
+      const TENSION_ARP = [0, 2, 1, 3, 2, 3, 1, 2];
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return null;
+          audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') {
+          return audioCtx.resume().then(() => audioCtx).catch(() => audioCtx);
+        }
+        return Promise.resolve(audioCtx);
+      }
+
+      function playTone(freq, duration, type = 'sine', gainVal = 0.08) {
+        if (!audioEnabled) return;
+        try {
+          const ready = ensureAudioCtx();
+          if (!ready) return;
+          ready.then((ctxAudio) => {
+            if (!ctxAudio || !audioEnabled) return;
+            const now = ctxAudio.currentTime;
+            const osc = ctxAudio.createOscillator();
+            const gain = ctxAudio.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctxAudio.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          }).catch(() => {});
+        } catch (_) {}
+      }
+
+      function playFilteredTone(freq, duration, type, gainVal, cutoffFreq, attack = 0.08) {
+        if (!audioEnabled) return;
+        try {
+          const ready = ensureAudioCtx();
+          if (!ready) return;
+          ready.then((ctxAudio) => {
+            if (!ctxAudio || !audioEnabled) return;
+            const now = ctxAudio.currentTime;
+            const osc = ctxAudio.createOscillator();
+            const filter = ctxAudio.createBiquadFilter();
+            const gain = ctxAudio.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(cutoffFreq, now);
+            filter.Q.setValueAtTime(1.2, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(gainVal, now + attack);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctxAudio.destination);
+
+            osc.start(now);
+            osc.stop(now + duration + 0.04);
+          }).catch(() => {});
+        } catch (_) {}
+      }
+
+      function getMusicIntensity() {
+        const levelFactor = Math.max(0, Math.min(1, (level - 1) / Math.max(1, LEVELS.length - 1)));
+        const alertFactor = Math.max(0, Math.min(1, alertLevel / 100));
+        return Math.min(1, levelFactor * 0.72 + alertFactor * 0.55);
+      }
+
+      function playBgmStep() {
+        if (!audioEnabled || !musicEnabled) return;
+        const intensity = getMusicIntensity();
+        const barIdx = Math.floor(bgmStep / 8) % AMBIENT_CHORDS.length;
+        const beatInBar = bgmStep % 8;
+        bgmStep += 1;
+
+        const chord = AMBIENT_CHORDS[barIdx];
+        const bass = AMBIENT_BASS[barIdx];
+
+        if (beatInBar === 0 || (intensity > 0.65 && beatInBar === 4)) {
+          const padGain = 0.068 + intensity * 0.032;
+          const padCutoff = 520 + intensity * 950;
+          chord.forEach((freq, i) => {
+            const detuneFreq = freq * (1 + (i - 1.5) * 0.002 * intensity);
+            playFilteredTone(detuneFreq, 1.45 - intensity * 0.45, 'sine', padGain, padCutoff, 0.16);
+          });
+        }
+
+        if (beatInBar === 0 || (intensity > 0.35 && beatInBar === 4) || (intensity > 0.78 && beatInBar === 6)) {
+          const bassCutoff = 170 + intensity * 360;
+          const bassGain = 0.105 + intensity * 0.065;
+          playFilteredTone(bass, 0.48, 'triangle', bassGain, bassCutoff, 0.03);
+        }
+
+        const shouldPluck = intensity < 0.25
+          ? (beatInBar === 2 || beatInBar === 6)
+          : (beatInBar % 2 === 0 || intensity > 0.62);
+
+        if (shouldPluck) {
+          const noteIdx = TENSION_ARP[(bgmStep + barIdx) % TENSION_ARP.length];
+          const octaveBoost = intensity > 0.5 && beatInBar % 4 === 2 ? 2 : 1;
+          const noteFreq = chord[noteIdx] * octaveBoost;
+          const waveType = intensity > 0.68 ? 'sawtooth' : 'triangle';
+          const cutoff = 480 + intensity * 1900;
+          const gain = 0.042 + intensity * 0.048;
+          playFilteredTone(noteFreq, 0.24 - intensity * 0.07, waveType, gain, cutoff, 0.02);
+        }
+
+        if (intensity > 0.42 && (beatInBar === 0 || beatInBar === 3 || (intensity > 0.75 && beatInBar === 6))) {
+          const tickFreq = 92 + intensity * 55;
+          playFilteredTone(tickFreq, 0.09, 'sine', 0.065 + intensity * 0.055, 240, 0.008);
+        }
+      }
+
+      function scheduleNextBgmStep() {
+        stopBgm();
+        if (!audioEnabled || !musicEnabled) return;
+        const intensity = getMusicIntensity();
+        const intervalMs = Math.round(380 - intensity * 225);
+        bgmTimer = setTimeout(() => {
+          playBgmStep();
+          scheduleNextBgmStep();
+        }, intervalMs);
+      }
+
+      function startBgm() {
+        if (bgmTimer) return;
+        if (!audioEnabled || !musicEnabled) return;
+        const ready = ensureAudioCtx();
+        if (ready) {
+          ready.then(() => {
+            if (!audioEnabled || !musicEnabled) return;
+            playBgmStep();
+            scheduleNextBgmStep();
+          }).catch(() => {});
+        } else {
+          playBgmStep();
+          scheduleNextBgmStep();
+        }
+      }
+
+      function stopBgm() {
+        if (bgmTimer) {
+          clearTimeout(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function sfxSalami() {
+        playTone(580, 0.09, 'triangle', 0.032);
+        setTimeout(() => playTone(820, 0.12, 'triangle', 0.032), 65);
+      }
+
+      function sfxCrumb() {
+        playTone(420, 0.06, 'sine', 0.032);
+      }
+
+      function sfxAlertBeep() {
+        playTone(920, 0.08, 'sawtooth', 0.035);
+      }
+
+      function sfxGameOver() {
+        playTone(260, 0.18, 'sawtooth', 0.06);
+        setTimeout(() => playTone(165, 0.28, 'sawtooth', 0.06), 130);
+      }
+
+      let gameState = 'start';
+      let score = 0;
+      let level = 1;
+      let levelSalami = 0;
+      let levelTransitionTimer = 0;
+      let salamiCollected = 0;
+      let salamiShieldCharge = 0;
+      let salamiShieldTimer = 0;
+      let alertLevel = 0;
+      let alertBeepTimer = 0;
+      let isCurrentlyLit = false;
+      let globalTime = 0;
+      let screenShake = 0;
+
+      const TILE_SIZE = 76;
+      let gridCols = 6;
+      let gridRows = 6;
+      let worldW = gridCols * TILE_SIZE;
+      let worldH = gridRows * TILE_SIZE;
+      const camera = { x: 0, y: 0 };
+
+      let W = 800;
+      let H = 600;
+
+      const kaya = {
+        x: 240,
+        y: 240,
+        vx: 0,
+        vy: 0,
+        radius: 17,
+        speed: 235,
+        angle: 0,
+        invuln: 0,
+        tail: []
+      };
+
+      let fridges = [];
+      let microwaves = [];
+      let mice = [];
+      let items = [];
+      let particles = [];
+      let popups = [];
+
+      const FRIDGE_PALETTES = [
+        { body: '#78350f', highlight: '#b45309', border: '#451a03', glow: 'rgba(217, 119, 6, 0.28)' },
+        { body: '#15803d', highlight: '#22c55e', border: '#052e16', glow: 'rgba(34, 197, 94, 0.28)' },
+        { body: '#1d4ed8', highlight: '#3b82f6', border: '#172554', glow: 'rgba(59, 130, 246, 0.28)' },
+        { body: '#0f766e', highlight: '#14b8a6', border: '#042f2e', glow: 'rgba(20, 184, 166, 0.28)' },
+        { body: '#a16207', highlight: '#eab308', border: '#422006', glow: 'rgba(234, 179, 8, 0.28)' }
+      ];
+
+      const MICROWAVE_PALETTES = [
+        { body: '#334155', highlight: '#94a3b8', border: '#0f172a', glow: 'rgba(148, 163, 184, 0.28)' },
+        { body: '#991b1b', highlight: '#ef4444', border: '#450a0a', glow: 'rgba(239, 68, 68, 0.28)' },
+        { body: '#6b21a8', highlight: '#a855f7', border: '#3b0764', glow: 'rgba(168, 85, 247, 0.28)' },
+        { body: '#0e7490', highlight: '#22d3ee', border: '#083344', glow: 'rgba(34, 211, 238, 0.28)' },
+        { body: '#be185d', highlight: '#f472b6', border: '#500724', glow: 'rgba(244, 114, 182, 0.28)' }
+      ];
+
+      function initTail() {
+        kaya.tail = [];
+        for (let i = 0; i < 6; i++) {
+          kaya.tail.push({ x: kaya.x - i * 8, y: kaya.y });
+        }
+      }
+
+      function getLevelConfig(lvl) {
+        return LEVELS[Math.max(0, Math.min(LEVELS.length - 1, lvl - 1))];
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        W = Math.max(320, Math.floor(rect.width));
+        H = Math.max(240, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function buildLevelEntities(lvl) {
+        const cfg = getLevelConfig(lvl);
+        gridCols = cfg.cols;
+        gridRows = cfg.rows;
+        worldW = gridCols * TILE_SIZE;
+        worldH = gridRows * TILE_SIZE;
+        levelSalami = 0;
+
+        fridges = [];
+        for (let i = 0; i < cfg.fridges; i++) {
+          const onLeft = i % 2 === 0;
+          const slot = Math.floor(i / 2);
+          const yFrac = (slot + 0.5) / Math.max(1, Math.ceil(cfg.fridges / 2));
+          const palette = FRIDGE_PALETTES[(i + lvl - 1) % FRIDGE_PALETTES.length];
+          fridges.push({
+            x: onLeft ? 0 : worldW - 46,
+            y: Math.max(20, Math.min(worldH - 166, yFrac * worldH - 73)),
+            w: 46,
+            h: 146,
+            side: onLeft ? 'left' : 'right',
+            phase: i * 1.4,
+            palette
+          });
+        }
+
+        microwaves = [];
+        for (let i = 0; i < cfg.microwaves; i++) {
+          const onRight = i % 2 === 0;
+          const slot = Math.floor(i / 2);
+          const yFrac = (slot + 0.35) / Math.max(1, Math.ceil(cfg.microwaves / 2));
+          const palette = MICROWAVE_PALETTES[(i + lvl - 1) % MICROWAVE_PALETTES.length];
+          microwaves.push({
+            x: onRight ? worldW - 46 : 0,
+            y: Math.max(16, Math.min(worldH - 102, yFrac * worldH)),
+            w: 46,
+            h: 86,
+            side: onRight ? 'right' : 'left',
+            phase: i * 2.1,
+            palette
+          });
+        }
+
+        kaya.x = worldW * 0.5;
+        kaya.y = worldH * 0.5;
+        kaya.vx = 0;
+        kaya.vy = 0;
+        kaya.invuln = 0.9;
+        initTail();
+
+        mice = [];
+        for (let i = 0; i < cfg.mice; i++) {
+          const angle = (i / Math.max(1, cfg.mice)) * Math.PI * 2;
+          const rx = Math.min(worldW * 0.35, TILE_SIZE * 2.1);
+          const ry = Math.min(worldH * 0.35, TILE_SIZE * 2.1);
+          mice.push({
+            x: worldW * 0.5 + Math.cos(angle) * rx,
+            y: worldH * 0.5 + Math.sin(angle) * ry,
+            vx: 0,
+            vy: 0,
+            radius: 13,
+            angle: angle,
+            chaser: i < cfg.chaseMice,
+            targetX: worldW * 0.25,
+            targetY: worldH * 0.25,
+            patrolTimer: 0.8 + i * 0.4,
+            idleTimer: 1.0,
+            angry: false,
+            speedBase: 105 + (i < cfg.chaseMice ? 20 : 0)
+          });
+        }
+
+        items = [];
+        const initialSalami = Math.min(cfg.targetSalami, 3 + Math.floor(lvl / 3));
+        for (let i = 0; i < initialSalami; i++) spawnItem('salami');
+        for (let i = 0; i < 3 + Math.floor(lvl / 2); i++) spawnItem('crumb');
+
+        updateCamera(1);
+      }
+
+      function getCameraBounds() {
+        const minX = worldW <= W ? (worldW - W) * 0.5 : 0;
+        const maxX = worldW <= W ? minX : worldW - W;
+        const minY = worldH <= H ? (worldH - H) * 0.5 : 0;
+        const maxY = worldH <= H ? minY : worldH - H;
+        return { minX, maxX, minY, maxY };
+      }
+
+      function updateCamera(smoothing) {
+        const bounds = getCameraBounds();
+        const targetCamX = Math.max(bounds.minX, Math.min(bounds.maxX, kaya.x - W * 0.5));
+        const targetCamY = Math.max(bounds.minY, Math.min(bounds.maxY, kaya.y - H * 0.5));
+        camera.x += (targetCamX - camera.x) * smoothing;
+        camera.y += (targetCamY - camera.y) * smoothing;
+      }
+
+      function spawnItem(type) {
+        const margin = 64;
+        let x = margin;
+        let y = margin;
+        for (let tries = 0; tries < 25; tries++) {
+          x = margin + Math.random() * Math.max(60, worldW - margin * 2);
+          y = margin + Math.random() * Math.max(60, worldH - margin * 2);
+          if (Math.hypot(x - kaya.x, y - kaya.y) > 85) break;
+        }
+        items.push({
+          type,
+          x,
+          y,
+          radius: type === 'salami' ? 15 : 8,
+          phase: Math.random() * Math.PI * 2,
+          life: type === 'salami' ? 22 : 26
+        });
+      }
+
+      function spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 35 + Math.random() * 110;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            life: 0.45 + Math.random() * 0.3,
+            color
+          });
+        }
+      }
+
+      function addPopup(x, y, text, color) {
+        popups.push({ x, y, text, color, life: 1.15 });
+      }
+
+      function resetGame() {
+        resizeCanvas();
+        score = 0;
+        level = 1;
+        levelSalami = 0;
+        levelTransitionTimer = 0;
+        salamiCollected = 0;
+        salamiShieldCharge = 0;
+        salamiShieldTimer = 0;
+        alertLevel = 0;
+        alertBeepTimer = 0;
+        screenShake = 0;
+        particles = [];
+        popups = [];
+
+        kaya.angle = 0;
+        buildLevelEntities(1);
+        updateHud();
+      }
+
+      function startGame() {
+        resetGame();
+        gameState = 'playing';
+        startScreen.classList.add('hidden');
+        overlayModal.classList.add('hidden');
+        bankPointsBtn.classList.add('hidden');
+        pauseBtn.textContent = t().pause;
+        cgGameplayStart();
+        startBgm();
+      }
+
+      function showLevelClearScreen() {
+        const tr = t();
+        gameState = 'level_clear';
+        clearTouchDirs();
+        sfxSalami();
+        if (score > highScore) {
+          highScore = score;
+          saveHighScore(highScore);
+        }
+        overlayTitle.textContent = tr.levelClearTitle;
+        overlayText.textContent = tr.levelClearText(level, score, highScore);
+        restartBtn.textContent = tr.nextLevelBtn;
+        restartBtn.className = 'btn-danger-level';
+        bankPointsBtn.classList.remove('hidden');
+        overlayModal.classList.remove('hidden');
+        updateHud();
+      }
+
+      function bankPointsAndFinish() {
+        const tr = t();
+        gameState = 'victory';
+        if (score > highScore) {
+          highScore = score;
+          saveHighScore(highScore);
+        }
+        recordRunToLeaderboard(tr.outcomeBanked);
+        overlayTitle.textContent = tr.bankedTitle;
+        overlayText.textContent = tr.bankedText(score, level, highScore);
+        restartBtn.textContent = tr.playAgain;
+        restartBtn.className = 'btn-primary-mono';
+        bankPointsBtn.classList.add('hidden');
+        overlayModal.classList.remove('hidden');
+        updateHud();
+      }
+
+      function togglePause() {
+        const tr = t();
+        if (gameState === 'playing') {
+          gameState = 'paused';
+          clearTouchDirs();
+          bankPointsBtn.classList.add('hidden');
+          overlayTitle.textContent = tr.pausedTitle;
+          overlayText.textContent = tr.pausedText;
+          restartBtn.textContent = tr.resume;
+          restartBtn.className = 'btn-primary-mono';
+          overlayModal.classList.remove('hidden');
+          pauseBtn.textContent = tr.resume;
+          cgGameplayStop();
+        } else if (gameState === 'paused') {
+          gameState = 'playing';
+          overlayModal.classList.add('hidden');
+          pauseBtn.textContent = tr.pause;
+          cgGameplayStart();
+          startBgm();
+        }
+      }
+
+      function triggerGameOver(reason) {
+        const tr = t();
+        sfxGameOver();
+        stopBgm();
+        cgGameplayStop();
+        clearTouchDirs();
+        gameState = 'gameover';
+        alertLevel = 0;
+        screenShake = 8;
+
+        if (score > highScore) {
+          highScore = score;
+          saveHighScore(highScore);
+        }
+        recordRunToLeaderboard(tr.outcomeCaught);
+
+        bankPointsBtn.classList.add('hidden');
+        overlayTitle.textContent = tr.gameOverTitle;
+        overlayText.textContent = tr.gameOverText(reason, score, highScore);
+        restartBtn.textContent = tr.tryAgain;
+        restartBtn.className = 'btn-primary-mono';
+        overlayModal.classList.remove('hidden');
+        pauseBtn.textContent = tr.pause;
+        updateHud();
+      }
+
+      function updateHud() {
+        const tr = t();
+        const cfg = getLevelConfig(level);
+        scoreVal.textContent = String(score);
+        bestVal.textContent = String(highScore);
+        levelVal.textContent = `${level}/${LEVELS.length}`;
+        goalVal.textContent = `${levelSalami}/${cfg.targetSalami}`;
+        salamiShieldVal.textContent = salamiShieldTimer > 0
+          ? `${salamiShieldTimer.toFixed(1)}${tr.secSuffix}`
+          : `${salamiShieldCharge}/5`;
+        startBestVal.textContent = `${highScore} ${tr.ptsSuffix}`;
+        alertFill.style.width = `${Math.max(0, Math.min(100, alertLevel))}%`;
+
+        if (alertLevel >= 70) {
+          alertText.textContent = tr.alertAlarm;
+        } else if (alertLevel >= 35) {
+          alertText.textContent = tr.alertSuspicion;
+        } else {
+          alertText.textContent = tr.alertQuiet;
+        }
+      }
+
+      function pointInCone(px, py, ox, oy, angle, range, spread) {
+        const dx = px - ox;
+        const dy = py - oy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > range) return false;
+        const ang = Math.atan2(dy, dx);
+        let diff = ang - angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        return Math.abs(diff) <= spread;
+      }
+
+      const keysDown = new Set();
+      const touchDirs = { up: false, down: false, left: false, right: false };
+
+      function clearTouchDirs() {
+        touchDirs.up = false;
+        touchDirs.down = false;
+        touchDirs.left = false;
+        touchDirs.right = false;
+        touchDpad.querySelectorAll('.dpad-btn.pressed').forEach((btn) => {
+          btn.classList.remove('pressed');
+        });
+      }
+
+      // Optional CrazyGames SDK hook helpers (safe no-op outside CrazyGames)
+      function getCrazyGamesSdk() {
+        try {
+          return window.CrazyGames && window.CrazyGames.SDK ? window.CrazyGames.SDK : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function cgGameplayStart() {
+        const sdk = getCrazyGamesSdk();
+        try {
+          if (sdk && sdk.game && typeof sdk.game.gameplayStart === 'function') {
+            sdk.game.gameplayStart();
+          }
+        } catch (_) {}
+      }
+
+      function cgGameplayStop() {
+        const sdk = getCrazyGamesSdk();
+        try {
+          if (sdk && sdk.game && typeof sdk.game.gameplayStop === 'function') {
+            sdk.game.gameplayStop();
+          }
+        } catch (_) {}
+      }
+
+      function syncTouchDpadVisibility() {
+        const sdk = getCrazyGamesSdk();
+        let isMobile = false;
+        try {
+          if (sdk && sdk.user && typeof sdk.user.isUserAccountAvailable === 'function') {
+            // If SDK exposes device info in a future/wrapper build, prefer it when available
+          }
+          if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game && window.CrazyGames.SDK.game.settings) {
+            isMobile = Boolean(window.CrazyGames.SDK.game.settings.isMobile);
+          }
+        } catch (_) {}
+
+        if (!sdk) {
+          isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 820;
+        }
+        touchDpad.classList.toggle('active-touch', isMobile);
+      }
+
+      touchDpad.querySelectorAll('.dpad-btn').forEach((btn) => {
+        const dir = btn.dataset.dir;
+        const press = (e) => {
+          e.preventDefault();
+          try {
+            if (btn.setPointerCapture && e.pointerId !== undefined) {
+              btn.setPointerCapture(e.pointerId);
+            }
+          } catch (_) {}
+          touchDirs[dir] = true;
+          btn.classList.add('pressed');
+          if (audioEnabled && musicEnabled && !bgmTimer) startBgm();
+        };
+        const release = (e) => {
+          e.preventDefault();
+          touchDirs[dir] = false;
+          btn.classList.remove('pressed');
+        };
+        btn.addEventListener('pointerdown', press, { passive: false });
+        btn.addEventListener('pointerup', release, { passive: false });
+        btn.addEventListener('pointercancel', release, { passive: false });
+        btn.addEventListener('lostpointercapture', release);
+        btn.addEventListener('touchstart', press, { passive: false });
+        btn.addEventListener('touchend', release, { passive: false });
+        btn.addEventListener('touchcancel', release, { passive: false });
+      });
+
+      window.addEventListener('blur', clearTouchDirs);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) clearTouchDirs();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const code = e.code;
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+          e.preventDefault();
+        }
+        keysDown.add(code);
+
+        if (code === 'KeyP') {
+          if (gameState === 'playing' || gameState === 'paused') togglePause();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        keysDown.delete(e.code);
+      });
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement && gameShell.requestFullscreen) {
+            gameShell.requestFullscreen().catch(() => {});
+          } else if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      startBtn.addEventListener('click', startGame);
+      langSelect.addEventListener('change', (e) => {
+        const nextLang = e.target.value;
+        if (SUPPORTED_LANGS.includes(nextLang)) {
+          currentLang = nextLang;
+          try {
+            localStorage.setItem(LANG_KEY, currentLang);
+          } catch (_) {}
+          applyLanguage();
+        }
+      });
+      guideToggleBtn.addEventListener('click', () => {
+        const tr = t();
+        const isHidden = guideBox.classList.toggle('hidden');
+        const expanded = !isHidden;
+        guideToggleBtn.setAttribute('aria-expanded', String(expanded));
+        guideToggleBtn.textContent = expanded ? tr.guideHide : tr.guideShow;
+      });
+      boardBtn.addEventListener('click', openLeaderboard);
+      startBoardBtn.addEventListener('click', openLeaderboard);
+      closeBoardBtn.addEventListener('click', closeLeaderboard);
+      restartBtn.addEventListener('click', () => {
+        const tr = t();
+        if (gameState === 'paused') {
+          togglePause();
+        } else if (gameState === 'level_clear') {
+          if (level < LEVELS.length) {
+            level += 1;
+            score += level * 50;
+            if (score > highScore) {
+              highScore = score;
+              saveHighScore(highScore);
+            }
+            alertLevel = Math.max(0, alertLevel - 40);
+            screenShake = 9;
+            levelTransitionTimer = 2.2;
+            buildLevelEntities(level);
+            const nextCfg = getLevelConfig(level);
+            const nextLabel = (tr.levelLabels && tr.levelLabels[level - 1]) || nextCfg.label;
+            addPopup(kaya.x, kaya.y - 28, tr.levelBanner(level, nextLabel), '#ffffff');
+            gameState = 'playing';
+            overlayModal.classList.add('hidden');
+            bankPointsBtn.classList.add('hidden');
+            pauseBtn.textContent = tr.pause;
+            updateHud();
+            startBgm();
+          } else {
+            bankPointsAndFinish();
+          }
+        } else {
+          startGame();
+        }
+      });
+      bankPointsBtn.addEventListener('click', bankPointsAndFinish);
+      mainMenuBtn.addEventListener('click', returnToMainMenu);
+      pauseBtn.addEventListener('click', () => {
+        if (gameState === 'playing' || gameState === 'paused') togglePause();
+      });
+      audioBtn.addEventListener('click', () => {
+        const tr = t();
+        audioEnabled = !audioEnabled;
+        audioBtn.textContent = audioEnabled ? tr.soundOn : tr.soundOff;
+        if (audioEnabled && musicEnabled) {
+          startBgm();
+        } else {
+          stopBgm();
+        }
+      });
+      musicBtn.addEventListener('click', () => {
+        const tr = t();
+        musicEnabled = !musicEnabled;
+        musicBtn.textContent = musicEnabled ? tr.musicOn : tr.musicOff;
+        if (audioEnabled && musicEnabled) {
+          startBgm();
+        } else {
+          stopBgm();
+        }
+      });
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        syncTouchDpadVisibility();
+      });
+
+      function update(dt) {
+        globalTime += dt;
+        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 18);
+
+        if (gameState !== 'playing') return;
+
+        if (levelTransitionTimer > 0) {
+          levelTransitionTimer = Math.max(0, levelTransitionTimer - dt);
+        }
+
+        let ix = 0;
+        let iy = 0;
+        if (keysDown.has('KeyA') || keysDown.has('ArrowLeft') || touchDirs.left) ix -= 1;
+        if (keysDown.has('KeyD') || keysDown.has('ArrowRight') || touchDirs.right) ix += 1;
+        if (keysDown.has('KeyW') || keysDown.has('ArrowUp') || touchDirs.up) iy -= 1;
+        if (keysDown.has('KeyS') || keysDown.has('ArrowDown') || touchDirs.down) iy += 1;
+
+        if (ix !== 0 || iy !== 0) {
+          const len = Math.hypot(ix, iy);
+          ix /= len;
+          iy /= len;
+          kaya.vx = ix * kaya.speed;
+          kaya.vy = iy * kaya.speed;
+          kaya.angle = Math.atan2(iy, ix);
+        } else {
+          kaya.vx *= Math.pow(0.001, dt);
+          kaya.vy *= Math.pow(0.001, dt);
+        }
+
+        kaya.x = Math.max(kaya.radius + 8, Math.min(worldW - kaya.radius - 8, kaya.x + kaya.vx * dt));
+        kaya.y = Math.max(kaya.radius + 8, Math.min(worldH - kaya.radius - 8, kaya.y + kaya.vy * dt));
+
+        if (kaya.invuln > 0) kaya.invuln = Math.max(0, kaya.invuln - dt);
+        if (salamiShieldTimer > 0) salamiShieldTimer = Math.max(0, salamiShieldTimer - dt);
+
+        let prevX = kaya.x;
+        let prevY = kaya.y;
+        for (const seg of kaya.tail) {
+          const dx = prevX - seg.x;
+          const dy = prevY - seg.y;
+          const d = Math.hypot(dx, dy) || 1;
+          if (d > 9) {
+            seg.x = prevX - (dx / d) * 9;
+            seg.y = prevY - (dy / d) * 9;
+          }
+          prevX = seg.x;
+          prevY = seg.y;
+        }
+
+        const lightCones = [];
+        for (const f of fridges) {
+          const fOx = f.side === 'left' ? f.x + f.w : f.x;
+          const fOy = f.y + f.h * 0.5;
+          const baseDir = f.side === 'left' ? 0 : Math.PI;
+          const fAngle = baseDir + Math.sin(globalTime * 0.72 + f.phase) * 0.52;
+          const fRange = Math.min(310, Math.max(190, worldW * 0.42));
+          lightCones.push({ ox: fOx, oy: fOy, angle: fAngle, range: fRange, spread: 0.34 });
+        }
+        for (const m of microwaves) {
+          const mBlinkOn = Math.sin(globalTime * 3.1 + m.phase) > -0.25;
+          if (!mBlinkOn) continue;
+          const mOx = m.side === 'left' ? m.x + m.w : m.x;
+          const mOy = m.y + m.h * 0.5;
+          const baseDir = m.side === 'left' ? 0.2 : Math.PI * 0.8;
+          const mAngle = baseDir + Math.sin(globalTime * 1.15 + m.phase) * 0.45;
+          const mRange = Math.min(330, Math.max(200, worldW * 0.45));
+          lightCones.push({ ox: mOx, oy: mOy, angle: mAngle, range: mRange, spread: 0.23 });
+        }
+
+        let inLight = false;
+        for (const c of lightCones) {
+          if (pointInCone(kaya.x, kaya.y, c.ox, c.oy, c.angle, c.range, c.spread)) {
+            inLight = true;
+            break;
+          }
+        }
+        isCurrentlyLit = inLight && salamiShieldTimer <= 0;
+
+        if (inLight && salamiShieldTimer <= 0) {
+          alertLevel = Math.min(100, alertLevel + dt * 28);
+          alertBeepTimer -= dt;
+          if (alertBeepTimer <= 0) {
+            alertBeepTimer = 0.45;
+            sfxAlertBeep();
+          }
+          if (alertLevel >= 100) {
+            triggerGameOver(t().reasonLight);
+            return;
+          }
+        } else {
+          alertLevel = Math.max(0, alertLevel - dt * (inLight ? 24 : 16));
+        }
+
+        for (const m of mice) {
+          if (m.idleTimer > 0) {
+            m.idleTimer = Math.max(0, m.idleTimer - dt);
+            m.vx = 0;
+            m.vy = 0;
+            m.angry = false;
+            continue;
+          }
+
+          const distKaya = Math.hypot(kaya.x - m.x, kaya.y - m.y);
+          const shouldChase = m.chaser || alertLevel > 58 || distKaya < 190;
+          m.angry = shouldChase;
+
+          if (shouldChase) {
+            const dx = kaya.x - m.x;
+            const dy = kaya.y - m.y;
+            const d = Math.hypot(dx, dy) || 1;
+            const chaseSpeed = m.speedBase + (m.chaser ? 23 : 12);
+            m.vx = (dx / d) * chaseSpeed;
+            m.vy = (dy / d) * chaseSpeed;
+            m.angle = Math.atan2(dy, dx);
+          } else {
+            m.patrolTimer -= dt;
+            if (m.patrolTimer <= 0 || Math.hypot(m.targetX - m.x, m.targetY - m.y) < 30) {
+              m.patrolTimer = 1.4 + Math.random() * 1.4;
+              m.targetX = 70 + Math.random() * Math.max(60, worldW - 140);
+              m.targetY = 70 + Math.random() * Math.max(60, worldH - 140);
+            }
+            const dx = m.targetX - m.x;
+            const dy = m.targetY - m.y;
+            const d = Math.hypot(dx, dy) || 1;
+            m.vx = (dx / d) * m.speedBase;
+            m.vy = (dy / d) * m.speedBase;
+            m.angle = Math.atan2(dy, dx);
+          }
+
+          m.x = Math.max(24, Math.min(worldW - 24, m.x + m.vx * dt));
+          m.y = Math.max(24, Math.min(worldH - 24, m.y + m.vy * dt));
+
+          if (distKaya < kaya.radius + m.radius - 2 && kaya.invuln <= 0 && salamiShieldTimer <= 0) {
+            triggerGameOver(t().reasonDog);
+            return;
+          }
+        }
+
+        const minMouseGap = 4;
+        for (let i = 0; i < mice.length; i++) {
+          for (let j = i + 1; j < mice.length; j++) {
+            const a = mice[i];
+            const b = mice[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = a.radius + b.radius + minMouseGap;
+            if (dist < minDist) {
+              const nx = dist > 0.001 ? dx / dist : Math.cos(i + j);
+              const ny = dist > 0.001 ? dy / dist : Math.sin(i + j);
+              const overlap = (minDist - dist) * 0.5;
+              a.x = Math.max(24, Math.min(worldW - 24, a.x - nx * overlap));
+              a.y = Math.max(24, Math.min(worldH - 24, a.y - ny * overlap));
+              b.x = Math.max(24, Math.min(worldW - 24, b.x + nx * overlap));
+              b.y = Math.max(24, Math.min(worldH - 24, b.y + ny * overlap));
+            }
+          }
+        }
+
+        const cfg = getLevelConfig(level);
+        const tr = t();
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          it.life -= dt;
+          if (it.life <= 0) {
+            items.splice(i, 1);
+            continue;
+          }
+          const d = Math.hypot(kaya.x - it.x, kaya.y - it.y);
+          if (d < kaya.radius + it.radius + 4) {
+            if (it.type === 'salami') {
+              score += 50;
+              salamiCollected += 1;
+              levelSalami += 1;
+              salamiShieldCharge += 1;
+              if (salamiShieldTimer > 0) {
+                salamiShieldTimer += 0.4;
+              }
+              alertLevel = Math.max(0, alertLevel - 28);
+              screenShake = 4.5;
+              sfxSalami();
+              spawnParticles(it.x, it.y, '#ffffff', 12);
+              if (salamiShieldCharge >= 5) {
+                salamiShieldCharge = 0;
+                salamiShieldTimer = 4.0;
+                addPopup(it.x, it.y - 26, tr.shieldBanner, '#ffffff');
+              } else if (salamiShieldTimer > 0) {
+                addPopup(it.x, it.y - 10, tr.shieldPlus, '#ffffff');
+              } else {
+                addPopup(it.x, it.y - 10, tr.salamiPopup(salamiShieldCharge), '#ffffff');
+              }
+            } else {
+              score += 15;
+              alertLevel = Math.min(100, alertLevel + 10);
+              sfxCrumb();
+              spawnParticles(it.x, it.y, '#d4d4d8', 7);
+              addPopup(it.x, it.y - 8, tr.crumbPopup, '#e5e7eb');
+            }
+            if (score > highScore) {
+              highScore = score;
+              saveHighScore(highScore);
+            }
+            items.splice(i, 1);
+
+            if (levelSalami >= cfg.targetSalami) {
+              if (level < LEVELS.length) {
+                showLevelClearScreen();
+                return;
+              } else {
+                gameState = 'victory';
+                if (score > highScore) {
+                  highScore = score;
+                  saveHighScore(highScore);
+                }
+                recordRunToLeaderboard(tr.outcomeVictory);
+                bankPointsBtn.classList.add('hidden');
+                overlayTitle.textContent = tr.victoryTitle;
+                overlayText.textContent = tr.victoryText(salamiCollected, score, highScore);
+                restartBtn.textContent = tr.playAgain;
+                restartBtn.className = 'btn-primary-mono';
+                overlayModal.classList.remove('hidden');
+                updateHud();
+                return;
+              }
+            }
+          }
+        }
+
+        const sCount = items.filter(x => x.type === 'salami').length;
+        const cCount = items.filter(x => x.type === 'crumb').length;
+        if (sCount < 2) spawnItem('salami');
+        if (cCount < 3) spawnItem('crumb');
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const pop = popups[i];
+          pop.life -= dt;
+          pop.y -= 24 * dt;
+          if (pop.life <= 0) popups.splice(i, 1);
+        }
+
+        updateCamera(Math.min(1, dt * 7));
+        updateHud();
+      }
+
+      function drawFloor() {
+        for (let row = 0; row < gridRows; row++) {
+          for (let col = 0; col < gridCols; col++) {
+            const x = col * TILE_SIZE;
+            const y = row * TILE_SIZE;
+            const alt = (row + col) % 2 === 0;
+            ctx.fillStyle = alt ? '#ffffff' : '#09090b';
+            ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 0.5, y + 0.5, TILE_SIZE - 1, TILE_SIZE - 1);
+          }
+        }
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(2, 2, worldW - 4, worldH - 4);
+      }
+
+      function drawKitchenProps() {
+        for (const f of fridges) {
+          const pal = f.palette || FRIDGE_PALETTES[0];
+          ctx.save();
+          const grad = ctx.createLinearGradient(f.x, f.y, f.x + f.w, f.y + f.h);
+          grad.addColorStop(0, pal.highlight);
+          grad.addColorStop(0.55, pal.body);
+          grad.addColorStop(1, pal.border);
+          ctx.fillStyle = grad;
+          ctx.fillRect(f.x, f.y, f.w, f.h);
+
+          ctx.strokeStyle = pal.border;
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(f.x, f.y, f.w, f.h);
+
+          const splitY = f.y + f.h * 0.34;
+          ctx.beginPath();
+          ctx.moveTo(f.x, splitY);
+          ctx.lineTo(f.x + f.w, splitY);
+          ctx.stroke();
+
+          const handleX = f.side === 'left' ? f.x + f.w - 9 : f.x + 6;
+          ctx.fillStyle = '#f4f4f5';
+          ctx.fillRect(handleX, f.y + 16, 3, 22);
+          ctx.fillRect(handleX, splitY + 18, 3, 44);
+          ctx.restore();
+        }
+
+        for (const m of microwaves) {
+          const pal = m.palette || MICROWAVE_PALETTES[0];
+          ctx.save();
+          const grad = ctx.createLinearGradient(m.x, m.y, m.x + m.w, m.y + m.h);
+          grad.addColorStop(0, pal.highlight);
+          grad.addColorStop(0.55, pal.body);
+          grad.addColorStop(1, pal.border);
+          ctx.fillStyle = grad;
+          ctx.fillRect(m.x, m.y, m.w, m.h);
+
+          ctx.strokeStyle = pal.border;
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(m.x, m.y, m.w, m.h);
+
+          ctx.fillStyle = '#09090b';
+          ctx.fillRect(m.x + 8, m.y + 14, m.w - 16, m.h - 28);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(m.x + 8, m.y + 14, m.w - 16, m.h - 28);
+          ctx.restore();
+        }
+      }
+
+      function drawLightCones() {
+        for (const f of fridges) {
+          const pal = f.palette || FRIDGE_PALETTES[0];
+          const fOx = f.side === 'left' ? f.x + f.w : f.x;
+          const fOy = f.y + f.h * 0.5;
+          const baseDir = f.side === 'left' ? 0 : Math.PI;
+          const fAngle = baseDir + Math.sin(globalTime * 0.72 + f.phase) * 0.52;
+          const fRange = Math.min(310, Math.max(190, worldW * 0.42));
+          const grad = ctx.createRadialGradient(fOx, fOy, 8, fOx, fOy, fRange);
+          grad.addColorStop(0, pal.glow);
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.save();
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(fOx, fOy);
+          ctx.arc(fOx, fOy, fRange, fAngle - 0.34, fAngle + 0.34);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const m of microwaves) {
+          const pal = m.palette || MICROWAVE_PALETTES[0];
+          const mBlinkOn = Math.sin(globalTime * 3.1 + m.phase) > -0.25;
+          if (!mBlinkOn) continue;
+          const mOx = m.side === 'left' ? m.x + m.w : m.x;
+          const mOy = m.y + m.h * 0.5;
+          const baseDir = m.side === 'left' ? 0.2 : Math.PI * 0.8;
+          const mAngle = baseDir + Math.sin(globalTime * 1.15 + m.phase) * 0.45;
+          const mRange = Math.min(330, Math.max(200, worldW * 0.45));
+          const grad = ctx.createRadialGradient(mOx, mOy, 6, mOx, mOy, mRange);
+          grad.addColorStop(0, pal.glow);
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.save();
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(mOx, mOy);
+          ctx.arc(mOx, mOy, mRange, mAngle - 0.23, mAngle + 0.23);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawItems() {
+        for (const it of items) {
+          const pulse = 1 + Math.sin(globalTime * 5 + it.phase) * 0.08;
+          ctx.save();
+          ctx.translate(it.x, it.y);
+          ctx.scale(pulse, pulse);
+          if (it.type === 'salami') {
+            ctx.fillStyle = '#0284c7';
+            ctx.strokeStyle = '#0c4a6e';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, it.radius * 1.15, it.radius * 0.68, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.moveTo(-it.radius * 0.95, 0);
+            ctx.lineTo(-it.radius * 1.55, -it.radius * 0.62);
+            ctx.lineTo(-it.radius * 1.35, 0);
+            ctx.lineTo(-it.radius * 1.55, it.radius * 0.62);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#e0f2fe';
+            ctx.beginPath();
+            ctx.arc(it.radius * 0.55, -it.radius * 0.14, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(it.radius * 0.62, -it.radius * 0.14, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = '#e11d48';
+            ctx.strokeStyle = '#4c0519';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, it.radius * 1.15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fda4af';
+            ctx.beginPath();
+            ctx.arc(0, 0, it.radius * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fff1f2';
+            ctx.beginPath();
+            ctx.arc(-it.radius * 0.28, -it.radius * 0.22, 1.8, 0, Math.PI * 2);
+            ctx.arc(it.radius * 0.3, it.radius * 0.18, 1.5, 0, Math.PI * 2);
+            ctx.arc(it.radius * 0.12, -it.radius * 0.34, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawMouse() {
+        for (const m of mice) {
+          ctx.save();
+          ctx.translate(m.x, m.y);
+          ctx.rotate(m.angle);
+
+          const isAngry = m.angry;
+          const bodyMain = isAngry ? '#b45309' : '#a8a29e';
+          const bodyShade = isAngry ? '#451a03' : '#44403c';
+          const earColor = isAngry ? '#7c2d12' : '#57534e';
+          const stride = Math.sin(globalTime * (isAngry ? 18 : 10) + m.x * 0.05) * 3.0;
+
+          ctx.strokeStyle = earColor;
+          ctx.lineWidth = 4.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-16, 0);
+          ctx.quadraticCurveTo(
+            -22, Math.sin(globalTime * (isAngry ? 24 : 13) + m.x * 0.04) * 5,
+            -25, Math.cos(globalTime * 15 + m.y * 0.04) * 3
+          );
+          ctx.stroke();
+
+          ctx.fillStyle = '#f5f5f4';
+          ctx.strokeStyle = '#292524';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(8.5 + stride, -10.5, 5.4, 3.8, 0.15, 0, Math.PI * 2);
+          ctx.ellipse(8.5 - stride, 10.5, 5.4, 3.8, -0.15, 0, Math.PI * 2);
+          ctx.ellipse(-8.5 - stride, -10.5, 5.2, 3.6, -0.15, 0, Math.PI * 2);
+          ctx.ellipse(-8.5 + stride, 10.5, 5.2, 3.6, 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          const grad = ctx.createRadialGradient(-2, -3, 2, 0, 0, 22);
+          grad.addColorStop(0, '#fafaf9');
+          grad.addColorStop(0.48, bodyMain);
+          grad.addColorStop(1, bodyShade);
+
+          ctx.fillStyle = grad;
+          ctx.strokeStyle = '#1c1917';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(-1, 0, 17.5, 13.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(28, 25, 23, 0.28)';
+          ctx.beginPath();
+          ctx.ellipse(-5, 0, 7.8, 7.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = earColor;
+          ctx.beginPath();
+          ctx.ellipse(2.2, -13.6, 8.2, 4.4, -0.55, 0, Math.PI * 2);
+          ctx.ellipse(2.2, 13.6, 8.2, 4.4, 0.55, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f5f5f4';
+          ctx.beginPath();
+          ctx.ellipse(13.2, 0, 7.4, 8.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(28, 25, 23, 0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(7.5, 0, 6.2, -0.8, 0.8);
+          ctx.stroke();
+
+          if (isAngry) {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.rect(17.5, -4.5, 2.8, 3.2);
+            ctx.rect(17.5, 1.3, 2.8, 3.2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = '#09090b';
+          ctx.beginPath();
+          ctx.ellipse(19.2, 0, 3.5, 4.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (isAngry) {
+            ctx.fillStyle = '#fb7185';
+            ctx.beginPath();
+            ctx.ellipse(17.6, 5.8, 3.8, 2.0, 0.25, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.strokeStyle = isAngry ? '#991b1b' : '#292524';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(6.2, -8.2);
+          ctx.lineTo(11.4, isAngry ? -4.2 : -6.4);
+          ctx.moveTo(6.2, 8.2);
+          ctx.lineTo(11.4, isAngry ? 4.2 : 6.4);
+          ctx.stroke();
+
+          ctx.fillStyle = isAngry ? '#dc2626' : '#18181b';
+          ctx.beginPath();
+          ctx.arc(9.2, -5.2, 2.6, 0, Math.PI * 2);
+          ctx.arc(9.2, 5.2, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(10.1, -5.9, 1.0, 0, Math.PI * 2);
+          ctx.arc(10.1, 4.5, 1.0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+
+      function drawKaya() {
+        ctx.save();
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 9.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(kaya.x, kaya.y);
+        for (const seg of kaya.tail) ctx.lineTo(seg.x, seg.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        for (let i = 1; i < kaya.tail.length; i += 2) {
+          const seg = kaya.tail[i];
+          ctx.fillStyle = '#9a3412';
+          ctx.beginPath();
+          ctx.arc(seg.x, seg.y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(kaya.x, kaya.y);
+        ctx.rotate(kaya.angle);
+
+        if (salamiShieldTimer > 0) {
+          const pulse = 1 + Math.sin(globalTime * 12) * 0.08;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          ctx.arc(0, 0, (kaya.radius + 9) * pulse, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (isCurrentlyLit) {
+          const pulse = 1 + Math.sin(globalTime * 18) * 0.1;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.96)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, (kaya.radius + 8) * pulse, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = '#ea580c';
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-2, -11);
+        ctx.quadraticCurveTo(3, -25, 12, -9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-2, 11);
+        ctx.quadraticCurveTo(3, 25, 12, 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        const coatGrad = ctx.createRadialGradient(-4, -3, 3, 0, 0, 21);
+        coatGrad.addColorStop(0, '#ffedd5');
+        coatGrad.addColorStop(0.45, '#fb923c');
+        coatGrad.addColorStop(0.85, '#ea580c');
+        coatGrad.addColorStop(1, '#9a3412');
+
+        ctx.fillStyle = coatGrad;
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(-2, 0, 18.5, 15.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(124, 45, 18, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-12, -8);
+        ctx.lineTo(-6, -5);
+        ctx.moveTo(-12, 8);
+        ctx.lineTo(-6, 5);
+        ctx.moveTo(-5, -11);
+        ctx.lineTo(0, -7);
+        ctx.moveTo(-5, 11);
+        ctx.lineTo(0, 7);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff7ed';
+        ctx.beginPath();
+        ctx.ellipse(7.5, 0, 7.5, 8.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 250, 240, 0.9)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(11, -5);
+        ctx.lineTo(23, -12.5);
+        ctx.moveTo(11, 5);
+        ctx.lineTo(23, 12.5);
+        ctx.moveTo(12, 0);
+        ctx.lineTo(24, -1.2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath();
+        ctx.arc(9.5, -5.4, 2.9, 0, Math.PI * 2);
+        ctx.arc(9.5, 5.4, 2.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(10.5, -6.3, 1.2, 0, Math.PI * 2);
+        ctx.arc(10.5, 4.5, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(15.5, 0, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawParticlesAndPopups() {
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life * 1.5);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+          ctx.restore();
+        }
+
+        for (const pop of popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pop.life);
+          ctx.font = '800 15px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#09090b';
+          ctx.fillText(pop.text, pop.x + 1.5, pop.y + 1.5);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        ctx.save();
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(0, 0, W, H);
+
+        if (screenShake > 0) {
+          const sx = (Math.random() - 0.5) * screenShake;
+          const sy = (Math.random() - 0.5) * screenShake;
+          ctx.translate(sx, sy);
+        }
+        ctx.translate(-camera.x, -camera.y);
+
+        drawFloor();
+        drawKitchenProps();
+        drawLightCones();
+        drawItems();
+        drawMouse();
+        drawKaya();
+        drawParticlesAndPopups();
+
+        ctx.restore();
+      }
+
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      resizeCanvas();
+      syncTouchDpadVisibility();
+      buildLevelEntities(1);
+      applyLanguage();
+      window.addEventListener('pointerdown', () => {
+        if (audioEnabled && musicEnabled && !bgmTimer) startBgm();
+      }, { once: true });
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
